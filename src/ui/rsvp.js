@@ -40,7 +40,7 @@ function celebrar(origem) {
   camada.setAttribute('aria-hidden', 'true');
   camada.className = 'pointer-events-none fixed inset-0 z-50 overflow-hidden';
   document.body.append(camada);
-  const cores = ['#ff6b4a', '#ffc93c', '#19b5ad', '#ffffff', '#7bd389'];
+  const cores = ['#e85d2a', '#b8401a', '#7a2a0e', '#fff4ee', '#0f0f0f']; // família ferrugem + neutros do site
   for (let i = 0; i < 36; i++) {
     const p = document.createElement('span');
     p.className = 'absolute block h-2.5 w-1.5 rounded-[2px]';
@@ -99,7 +99,7 @@ export function montarRsvp({ convidado }) {
       input.setAttribute('aria-label', `Nome do acompanhante ${i + 1} (opcional)`);
       input.value = anteriores[i] || '';
       input.className =
-        'block min-h-11 w-full rounded-2xl border-0 bg-white/80 px-4 text-base text-oceano ring-1 ring-oceano/15 placeholder:text-oceano/40 focus:ring-3 focus:ring-turquesa focus:outline-none';
+        'block min-h-11 w-full rounded-xl border border-tinta/20 bg-transparent px-4 text-base font-light text-tinta placeholder:text-tinta/40 focus:border-tinta focus:outline-2 focus:outline-offset-2 focus:outline-sienna';
       nomes.append(input);
     }
   }

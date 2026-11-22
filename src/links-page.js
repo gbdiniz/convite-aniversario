@@ -1,6 +1,6 @@
 import './styles.css';
-import '@fontsource-variable/bricolage-grotesque';
-import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/oswald';
+import '@fontsource-variable/inter';
 import { config } from './config.js';
 import { env } from './env.js';
 import { limparNome } from './ui/personalize.js';
@@ -56,8 +56,8 @@ function botao(rotulo, primario) {
   b.type = 'button';
   b.textContent = rotulo;
   b.className = primario
-    ? 'inline-flex min-h-10 items-center rounded-full bg-coral px-4 text-sm font-semibold text-white hover:bg-coral-escuro focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-oceano'
-    : 'inline-flex min-h-10 items-center rounded-full bg-white px-4 text-sm font-semibold text-oceano ring-1 ring-oceano/15 hover:bg-areia focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-coral';
+    ? 'inline-flex min-h-11 items-center rounded-xl bg-ferrugem px-4 text-sm font-medium text-papel transition-colors duration-300 hover:bg-tinta focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna'
+    : 'inline-flex min-h-11 items-center rounded-xl border border-tinta/25 px-4 text-sm font-medium transition-colors duration-300 hover:bg-tinta hover:text-papel focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna';
   return b;
 }
 
@@ -74,12 +74,12 @@ function desenhar() {
     }
     const texto = mensagem.value.replaceAll('{nome}', nome.split(' ')[0]).replaceAll('{link}', link);
     const li = document.createElement('li');
-    li.className = 'rounded-2xl bg-white p-4 ring-1 ring-oceano/10';
+    li.className = 'rounded-card border border-tinta/10 p-5';
     const titulo = document.createElement('p');
-    titulo.className = 'font-display text-lg font-bold';
+    titulo.className = 'font-display text-2xl leading-none font-bold uppercase';
     titulo.textContent = nome;
     const url = document.createElement('p');
-    url.className = 'mt-1 break-all text-sm text-oceano-claro';
+    url.className = 'mt-2 break-all text-sm text-tinta/60';
     url.textContent = link;
     const acoes = document.createElement('div');
     acoes.className = 'mt-3 flex flex-wrap gap-2';

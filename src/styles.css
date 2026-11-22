@@ -1,42 +1,45 @@
 @import 'tailwindcss';
 
+/*
+  Sistema visual do site gabrieldiniz_dev ("The Warm Machine", DESIGN.md do site), em modo light:
+  campo creme (Bone Paper), texto em preto quente (Ink Black) e uma única família de acento,
+  a ferrugem. Oswald 700 em caixa alta nos títulos contra Inter 300 no texto.
+  Regras herdadas: Burnt Sienna só acima de 24px (abaixo, Iron Oxide, por contraste AA);
+  nada de #FFFFFF ou #000000 em superfícies; interface plana, sem sombra.
+*/
 @theme {
-  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Oswald Variable', 'Oswald', ui-sans-serif, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
-  --color-oceano: #0e3b43;
-  --color-oceano-claro: #2a5e66;
-  --color-turquesa: #19b5ad;
-  --color-turquesa-escuro: #0f8580;
-  --color-coral: #ff6b4a;
-  --color-coral-escuro: #e2502f;
-  --color-areia: #f6e7c8;
-  --color-sol: #ffc93c;
-  --color-espuma: #fbf7ee;
+  --color-papel: #fff4ee; /* Bone Paper */
+  --color-tinta: #0f0f0f; /* Ink Black */
+  --color-sienna: #e85d2a; /* Burnt Sienna: acento acima de 24px */
+  --color-ferrugem: #b8401a; /* Iron Oxide: acento abaixo de 24px */
+  --color-umber: #7a2a0e; /* Scorched Umber */
+  --color-bitume: #1a1008; /* Bitumen */
+
+  --radius-card: 1.25rem;
 }
 
 /*
-  Vidro dos cards: a mesma combinação (fundo translúcido, desfoque, borda clara e sombra)
-  se repete em todos os cards e no portal. Um utilitário próprio evita repetir 6 classes
-  arbitrárias em cada elemento.
+  Cursor do site: cruz creme com contorno escuro (mesmo SVG do theme.css do site).
+  Só em ponteiro fino; campos de texto mantêm o cursor de texto. É um data URI, então
+  as cores ficam escritas, e o seletor universal é necessário porque links declaram
+  cursor: pointer no estilo do navegador (Tailwind não alcança isso).
 */
-@utility vidro {
-  background: linear-gradient(155deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.5));
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  border: 1px solid rgb(255 255 255 / 0.7);
-  box-shadow:
-    0 1px 0 rgb(255 255 255 / 0.6) inset,
-    0 18px 40px -18px rgb(14 59 67 / 0.45);
-}
-
-/*
-  Sombra do título sobre o céu. É drop-shadow no contêiner (não text-shadow nas letras)
-  porque a máscara do SplitText recorta a sombra de cada letra e deixa caixas visíveis.
-  Duas camadas de drop-shadow não cabem num utilitário do Tailwind sem ficar ilegível.
-*/
-@utility sombra-ceu {
-  filter: drop-shadow(0 2px 12px rgb(8 52 74 / 0.35)) drop-shadow(0 1px 1px rgb(8 52 74 / 0.3));
+@media (pointer: fine) {
+  *,
+  *::before,
+  *::after {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke-linecap='butt'%3E%3Cpath d='M12 2.5V21.5M2.5 12H21.5' stroke='%230F0F0F' stroke-width='4'/%3E%3Cpath d='M12 3.5V20.5M3.5 12H20.5' stroke='%23FFF4EE' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E")
+        12 12,
+      auto;
+  }
+  input,
+  textarea {
+    cursor: text;
+  }
 }
 
 /* Remove as setas do input numérico do navegador (pseudo-elementos fora do alcance do Tailwind) */

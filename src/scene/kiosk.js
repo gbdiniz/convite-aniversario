@@ -9,6 +9,17 @@ import { rng, texturaCanvas } from './util.js';
 // - o que é animado: bandeirinhas e balões
 // - a posição do conjunto na praia e os pontos (âncoras) usados pelas paradas da câmera
 
+// Marca (gabrieldiniz_dev): placas e textos do cenário usam estes tons
+const MARCA = {
+  papel: '#fff4ee',
+  tinta: '#0f0f0f',
+  sienna: '#e85d2a',
+  ferrugem: '#b8401a',
+  ardosia: '#1f1c18', // preto quente da lousa
+};
+const INTER = '"Inter Variable", sans-serif';
+
+// A praia continua colorida (bandeirinhas e balões)
 const CORES = {
   branco: '#fbf7ee',
   turquesa: '#19b5ad',
@@ -29,45 +40,51 @@ const BEIRAL_Y = 2.7;
 
 function texturaPlaca(fonte) {
   return texturaCanvas(1024, 256, (ctx, w, h) => {
-    ctx.fillStyle = CORES.branco;
+    ctx.fillStyle = MARCA.papel;
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = CORES.oceano;
+    ctx.fillStyle = MARCA.tinta;
     ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.font = `800 96px ${fonte}`;
-    ctx.fillText('CARIOCLASSICO', 40, h * 0.4);
-    ctx.font = `700 50px ${fonte}`;
-    ctx.fillStyle = CORES.coral;
-    ctx.fillText('beach', 44, h * 0.78);
-    const sx = w - 226;
-    ctx.fillStyle = CORES.coral;
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = `700 132px ${fonte}`;
+    ctx.fillText('CARIOCLASSICO', 40, 150);
+    ctx.fillStyle = MARCA.ferrugem;
+    ctx.font = `500 34px ${INTER}`;
+    ctx.letterSpacing = '9px';
+    ctx.fillText('BEACH', 44, 212);
+    ctx.letterSpacing = '0px';
+    const sx = w - 214;
+    ctx.fillStyle = MARCA.sienna;
     ctx.beginPath();
-    ctx.roundRect(sx, 50, 186, 156, 28);
+    ctx.roundRect(sx, 36, 178, 184, 18);
     ctx.fill();
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = MARCA.papel;
     ctx.textAlign = 'center';
-    ctx.font = `700 40px ${fonte}`;
-    ctx.fillText('ILHA', sx + 93, 96);
-    ctx.font = `800 72px ${fonte}`;
-    ctx.fillText('19', sx + 93, 158);
+    ctx.font = `500 30px ${INTER}`;
+    ctx.letterSpacing = '7px';
+    ctx.fillText('ILHA', sx + 92, 92);
+    ctx.letterSpacing = '0px';
+    ctx.font = `700 112px ${fonte}`;
+    ctx.fillText('19', sx + 89, 196);
   });
 }
 
 function texturaReservado(fonte) {
   return texturaCanvas(512, 256, (ctx, w, h) => {
-    ctx.fillStyle = CORES.oceano;
+    ctx.fillStyle = MARCA.tinta;
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = CORES.amarelo;
-    ctx.lineWidth = 10;
-    ctx.strokeRect(14, 14, w - 28, h - 28);
-    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = MARCA.sienna;
+    ctx.lineWidth = 8;
+    ctx.strokeRect(16, 16, w - 32, h - 32);
+    ctx.fillStyle = MARCA.papel;
     ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = `800 78px ${fonte}`;
-    ctx.fillText('RESERVADO', w / 2, h * 0.42);
-    ctx.fillStyle = CORES.amarelo;
-    ctx.font = `600 40px ${fonte}`;
-    ctx.fillText('niver do Gabriel', w / 2, h * 0.74);
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = `700 104px ${fonte}`;
+    ctx.fillText('RESERVADO', w / 2, 140);
+    ctx.fillStyle = MARCA.sienna;
+    ctx.font = `500 26px ${INTER}`;
+    ctx.letterSpacing = '6px';
+    ctx.fillText('NIVER DO GABRIEL', w / 2, 200);
+    ctx.letterSpacing = '0px';
   });
 }
 
@@ -89,44 +106,46 @@ function texturaLousa(fonte) {
   giz.height = 672;
   const g = giz.getContext('2d');
   g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillStyle = '#f3f1ea';
-  g.font = `700 54px ${fonte}`;
-  g.fillText('DOMINGO', 256, 110);
-  g.fillStyle = CORES.amarelo;
-  g.font = `800 196px ${fonte}`;
-  g.fillText('6/12', 256, 275);
-  g.fillStyle = '#f3f1ea';
-  g.font = `700 46px ${fonte}`;
-  g.fillText('A PARTIR DAS 11H', 256, 430);
-  g.strokeStyle = '#f3f1ea';
+  g.textBaseline = 'alphabetic';
+  g.fillStyle = MARCA.papel;
+  g.font = `700 66px ${fonte}`;
+  g.fillText('DOMINGO', 256, 128);
+  g.fillStyle = MARCA.sienna;
+  g.font = `700 236px ${fonte}`;
+  g.fillText('6/12', 256, 366);
+  g.fillStyle = MARCA.papel;
+  g.font = `700 58px ${fonte}`;
+  g.fillText('A PARTIR DAS 11H', 256, 456);
+  g.strokeStyle = MARCA.papel;
   g.lineWidth = 5;
   g.beginPath();
-  for (let x = 96; x <= 416; x += 8) g.lineTo(x, 498 + Math.sin(x * 0.12) * 7);
+  for (let x = 96; x <= 416; x += 8) g.lineTo(x, 506 + Math.sin(x * 0.12) * 7);
   g.stroke();
-  g.fillStyle = CORES.coral;
-  g.font = `700 42px ${fonte}`;
-  g.fillText('niver do Gabriel', 256, 580);
-  g.strokeStyle = CORES.amarelo;
+  g.fillStyle = MARCA.sienna;
+  g.font = `500 30px ${INTER}`;
+  g.letterSpacing = '7px';
+  g.fillText('NIVER DO GABRIEL', 256, 586);
+  g.letterSpacing = '0px';
+  g.strokeStyle = MARCA.sienna;
   g.lineWidth = 6;
   g.beginPath();
-  g.arc(444, 60, 24, 0, Math.PI * 2);
+  g.arc(444, 60, 22, 0, Math.PI * 2);
   g.stroke();
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2;
     g.beginPath();
-    g.moveTo(444 + Math.cos(a) * 34, 60 + Math.sin(a) * 34);
-    g.lineTo(444 + Math.cos(a) * 46, 60 + Math.sin(a) * 46);
+    g.moveTo(444 + Math.cos(a) * 32, 60 + Math.sin(a) * 32);
+    g.lineTo(444 + Math.cos(a) * 44, 60 + Math.sin(a) * 44);
     g.stroke();
   }
   efeitoGiz(g, giz.width, giz.height, aleatorio);
 
-  // só a ardósia: a moldura de madeira agora é geometria do modelo
+  // só a ardósia (preto quente): a moldura de madeira é geometria do modelo
   return texturaCanvas(512, 672, (ctx, w, h) => {
-    ctx.fillStyle = '#26332f';
+    ctx.fillStyle = MARCA.ardosia;
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 40; i++) {
-      ctx.fillStyle = `rgba(255,255,255,${0.015 + aleatorio() * 0.03})`;
+      ctx.fillStyle = `rgba(255,244,238,${0.015 + aleatorio() * 0.03})`;
       ctx.beginPath();
       ctx.ellipse(aleatorio() * w, aleatorio() * h, 40 + aleatorio() * 90, 14 + aleatorio() * 30, aleatorio() * 3, 0, Math.PI * 2);
       ctx.fill();
@@ -137,18 +156,19 @@ function texturaLousa(fonte) {
 
 function texturaAvisoBebidas(fonte) {
   return texturaCanvas(512, 320, (ctx, w, h) => {
-    ctx.fillStyle = CORES.turquesa;
+    ctx.fillStyle = MARCA.ferrugem;
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = MARCA.papel;
     ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = `800 92px ${fonte}`;
-    ctx.fillText('BEBIDAS', w / 2, 92);
-    ctx.font = `700 46px ${fonte}`;
-    ctx.fillText('só do quiosque', w / 2, 178);
-    ctx.fillStyle = CORES.oceano;
-    ctx.font = `600 34px ${fonte}`;
-    ctx.fillText('compra aqui e consome aqui', w / 2, 252);
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = `700 118px ${fonte}`;
+    ctx.fillText('BEBIDAS', w / 2, 132);
+    ctx.font = `700 56px ${fonte}`;
+    ctx.fillText('SÓ DO QUIOSQUE', w / 2, 206);
+    ctx.font = `500 22px ${INTER}`;
+    ctx.letterSpacing = '5px';
+    ctx.fillText('COMPRA AQUI E CONSOME AQUI', w / 2, 270);
+    ctx.letterSpacing = '0px';
   });
 }
 

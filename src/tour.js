@@ -39,8 +39,8 @@ export function montarParadas(cena) {
     inicio: {
       foco: c,
       sombra: V(c.x + 4, 0, c.z),
-      lado: { pos: V(c.x + 11, 4.6, c.z + 0.6), tela: { x: 0.18, y: -0.08 }, fov: 48 },
-      baixo: { pos: V(c.x + 15, 6.6, c.z), tela: { x: 0, y: 0.04 }, fov: 58 },
+      lado: { pos: V(c.x + 11.5, 5.2, c.z + 0.6), tela: { x: 0.18, y: -0.12 }, fov: 48 },
+      baixo: { pos: V(c.x + 18.5, 7.4, c.z), tela: { x: 0, y: -0.06 }, fov: 50 },
     },
     quando: {
       foco: lousa,

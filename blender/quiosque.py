@@ -69,6 +69,10 @@ COR = {
     'corda': '#d8c39a',
     'metal': '#4d545b',
     'oceano': '#0e3b43',
+    # marca (gabrieldiniz_dev): placas e avisos
+    'papel': '#fff4ee',
+    'tinta': '#0f0f0f',
+    'ferrugem': '#b8401a',
 }
 PALHA = ['#d9b26f', '#cfa35c', '#e2be7c', '#c4964f', '#d6ad66', '#e8c88c']
 
@@ -362,11 +366,11 @@ dir_cam = Vector((-18.5, 0, 17)).normalized()
 ry_placa = math.atan2(dir_cam.x, dir_cam.z)
 lateral = Vector((dir_cam.z, 0, -dir_cam.x))
 centro_placa = Vector((dir_cam.x * 1.2, 5.7, dir_cam.z * 1.2))
-caixa((4.75, 1.3, 0.1), tuple(centro_placa - dir_cam * 0.05), (0, ry_placa, 0), COR['branco'], chanfro=0.03)
+caixa((4.75, 1.3, 0.1), tuple(centro_placa - dir_cam * 0.05), (0, ry_placa, 0), COR['papel'], chanfro=0.03)
 for dy, h in ((0.62, 0.08), (-0.62, 0.08)):
-    caixa((4.8, h, 0.14), tuple(centro_placa + Vector((0, dy, 0))), (0, ry_placa, 0), COR['turquesa'], chanfro=0.015)
+    caixa((4.8, h, 0.14), tuple(centro_placa + Vector((0, dy, 0))), (0, ry_placa, 0), COR['tinta'], chanfro=0.015)
 for lado in (-1, 1):
-    caixa((0.08, 1.38, 0.14), tuple(centro_placa + lateral * lado * 2.38), (0, ry_placa, 0), COR['turquesa'], chanfro=0.015)
+    caixa((0.08, 1.38, 0.14), tuple(centro_placa + lateral * lado * 2.38), (0, ry_placa, 0), COR['tinta'], chanfro=0.015)
     p = centro_placa + lateral * lado * 1.7 - dir_cam * 0.12
     cilindro(0.06, 1.4, (p.x, 4.75, p.z), cor=COR['madeira'], lados=8)
 # face que recebe a textura da placa (UV 0..1 ocupando a face)
@@ -435,7 +439,7 @@ caixa((0.62, 0.38, 0.42), local_beb(-0.5, 0.19, 0.05), (0, ry_beb, 0), '#f4f6f7'
 caixa((0.65, 0.06, 0.45), local_beb(-0.5, 0.41, 0.05), (0, ry_beb, 0), '#2f6fd6', chanfro=0.02)
 for i, cor in enumerate(['#d7263d', '#2f6fd6', '#f7b32b', '#1b998b', '#d7263d']):
     cilindro(0.035, 0.13, local_beb(0.08 + (i % 3) * 0.1, 0.065, 0.2 - (i // 3) * 0.1), cor=cor, mat=METAL, lados=12)
-caixa((0.86, 0.56, 0.04), local_beb(0.2, 0.36, -0.14), (-0.1, ry_beb, 0), COR['turquesa'], chanfro=0.015)
+caixa((0.86, 0.56, 0.04), local_beb(0.2, 0.36, -0.14), (-0.1, ry_beb, 0), COR['ferrugem'], chanfro=0.015)
 bpy.ops.mesh.primitive_plane_add(size=1)
 face = bpy.context.active_object
 face.name = 'aviso_face'
@@ -549,7 +553,7 @@ pres = mesa_principal + Vector((0.1, 0.78, 0.15))
 for s in (-1, 1):
     v = Vector((0, 0, s * 0.05))
     v.rotate(Euler((0, ry_res, 0)))
-    caixa((0.5, 0.26, 0.015), tuple(pres + v + Vector((0, 0.12, 0))), (s * -0.32, ry_res, 0), COR['oceano'], ACETINADO)
+    caixa((0.5, 0.26, 0.015), tuple(pres + v + Vector((0, 0.12, 0))), (s * -0.32, ry_res, 0), COR['tinta'], ACETINADO)
 bpy.ops.mesh.primitive_plane_add(size=1)
 face = bpy.context.active_object
 face.name = 'reservado_face'

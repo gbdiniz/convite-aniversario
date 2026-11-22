@@ -12,7 +12,7 @@ export function palco() {
   const praia = linhaMar(PALCO_Z);
   return {
     nomeX: praia + 2.5, // areia molhada: a onda chega até aqui
-    idadeX: praia - 0.3, // na linha d'água, atrás do nome
+    idadeX: praia - 0.9, // já na água rasa, atrás do nome
     z: PALCO_Z,
     centro: new THREE.Vector3(praia + 1.1, 1.5, PALCO_Z),
   };
@@ -138,16 +138,18 @@ function criarPoeira(qtd = 360) {
 }
 
 export async function criarLetras({ nome, idade }) {
-  const json = await (await fetch('/fonts/bricolage-800.typeface.json')).json();
+  // Oswald 700, o display do site (gabrieldiniz_dev), convertido para typeface do three
+  const json = await (await fetch('/fonts/oswald-700.typeface.json')).json();
   const fonte = new Font(json);
   const p = palco();
   const grupo = new THREE.Group();
   const poeira = criarPoeira();
   grupo.add(poeira.pontos);
 
-  // emissivo leve: com o sol atrás, a frente branca ficaria azulada só com a luz do céu
-  const branco = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.55, metalness: 0, emissive: '#fff4e2', emissiveIntensity: 0.55 });
-  const coral = new THREE.MeshStandardMaterial({ color: '#ff6b4a', roughness: 0.45, metalness: 0 });
+  // Bone Paper (creme do site) no nome e Burnt Sienna no "19". Emissivo leve: com o sol atrás,
+  // a frente creme ficaria azulada só com a luz do céu.
+  const branco = new THREE.MeshStandardMaterial({ color: '#fff4ee', roughness: 0.55, metalness: 0, emissive: '#fff4ee', emissiveIntensity: 0.7 });
+  const coral = new THREE.MeshStandardMaterial({ color: '#e85d2a', roughness: 0.45, metalness: 0 });
   const letras = [];
 
   // Cada linha é montada num grupo girado para ficar de frente para +x
@@ -176,8 +178,9 @@ export async function criarLetras({ nome, idade }) {
     return largura;
   }
 
-  montarLinha(nome, { tamanho: 1.35, profundidade: 0.42, espaco: 0.02, x: p.nomeX, material: branco, peso: 1 });
-  montarLinha(String(idade), { tamanho: 3.5, profundidade: 0.8, espaco: 0.0, x: p.idadeX, material: coral, peso: 2.2 });
+  // caixa alta, como o display do site
+  montarLinha(nome.toUpperCase(), { tamanho: 1.25, profundidade: 0.42, espaco: 0.03, x: p.nomeX, material: branco, peso: 1 });
+  montarLinha(String(idade), { tamanho: 3.9, profundidade: 0.8, espaco: 0.0, x: p.idadeX, material: coral, peso: 2.2 });
 
   const mundo = new THREE.Vector3();
   function pontoNoMundo(mesh) {

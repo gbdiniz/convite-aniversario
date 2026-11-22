@@ -1,6 +1,6 @@
 import './styles.css';
-import '@fontsource-variable/bricolage-grotesque';
-import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/oswald';
+import '@fontsource-variable/inter';
 import { gsap } from 'gsap';
 import { config } from './config.js';
 import { lerConvidado } from './ui/personalize.js';
@@ -23,6 +23,8 @@ function preencherTextos(convidado) {
   const { aniversariante: a, evento, local, rsvp } = config;
   const textos = {
     dataExtenso: evento.dataExtenso,
+    diaSemana: evento.diaSemana,
+    diaMes: evento.diaMes,
     horaTexto: evento.horaTexto,
     quiosque: local.quiosque,
     ponto: local.ponto,
@@ -36,7 +38,11 @@ function preencherTextos(convidado) {
     el.textContent = textos[el.dataset.texto] ?? '';
   });
   $('#titulo-sr').textContent = `${a.nome}, ${a.idade} anos. `;
-  $('#chamada').textContent = `Bora comemorar meus ${a.idade} na praia!`;
+  // chamada com a idade como palavra de acento (Burnt Sienna, tamanho de display)
+  const acento = document.createElement('span');
+  acento.className = 'text-sienna';
+  acento.textContent = String(a.idade);
+  $('#chamada').replaceChildren('Bora comemorar meus ', acento, ' na praia!');
   $('[data-link="google-agenda"]').href = linkGoogleAgenda(config);
   $('[data-link="maps"]').href = local.mapsUrl;
   $('[data-link="waze"]').href = local.wazeUrl;
@@ -81,11 +87,11 @@ async function iniciar() {
   let tour = null;
   try {
     if (!webglDisponivel() || params.has('sem3d')) throw new Error('WebGL indisponível');
-    await document.fonts.load('800 64px "Bricolage Grotesque Variable"');
+    await Promise.all([document.fonts.load('700 64px "Oswald Variable"'), document.fonts.load('300 32px "Inter Variable"')]);
     const [{ criarCena }, { criarTour }] = await Promise.all([import('./scene/index.js'), import('./tour.js')]);
     progresso(0.4);
     cena = await criarCena(canvas, {
-      fonte: '"Bricolage Grotesque Variable", sans-serif',
+      fonte: '"Oswald Variable", sans-serif',
       nome: config.aniversariante.nome,
       idade: config.aniversariante.idade,
       aoProgresso: (p) => progresso(0.4 + p * 0.4),
