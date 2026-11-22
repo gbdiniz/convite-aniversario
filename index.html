@@ -114,9 +114,11 @@
 
       <!-- Onde -->
       <article data-card="onde" hidden tabindex="-1" aria-labelledby="t-onde" class="min-h-0 overflow-y-auto overscroll-contain rounded-card border border-tinta/10 bg-papel p-6 outline-none">
-        <h2 id="t-onde" class="font-display text-[2.1rem] leading-[0.95] font-bold uppercase"><span data-texto="quiosque"></span> · <span class="whitespace-nowrap text-sienna" data-texto="ponto"></span></h2>
-        <p class="mt-2 text-tinta/75"><span data-texto="praia"></span> — <span data-texto="endereco"></span></p>
-        <p class="mt-2">Tem um espaço reservado pra gente no quiosque.</p>
+        <!-- nome do quiosque e "Ilha 19" já estão na placa 3D: aqui só para leitores de tela -->
+        <h2 id="t-onde" class="sr-only"><span data-texto="quiosque"></span> · <span data-texto="ponto"></span></h2>
+        <p class="font-display text-[1.9rem] leading-[0.95] font-bold uppercase" data-texto="praia"></p>
+        <p class="mt-2 text-tinta/75" data-texto="endereco"></p>
+        <p class="mt-3">Tem um espaço reservado pra gente no quiosque.</p>
         <div class="mt-5 flex flex-wrap gap-2">
           <a data-link="maps" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-2 rounded-md bg-tinta px-4 text-sm font-medium text-papel transition-colors duration-300 hover:bg-ferrugem focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna"><svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2-6-2Z" /><path d="M9 4.5v13M15 6.5v13" /></svg>Abrir no Maps</a>
           <a data-link="waze" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-2 rounded-md border border-tinta/25 px-4 text-sm font-medium transition-colors duration-300 hover:border-tinta hover:bg-tinta hover:text-papel focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna"><svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 3.5 3.5 10.5l7 3 3 7 7-17Z" /></svg>Ir com Waze</a>

@@ -53,12 +53,11 @@ export function montarParadas(cena) {
       baixo: { pos: lousa.clone().addScaledVector(frenteLousa, 3.6).add(V(0, 0.35, 0)), tela: { x: 0, y: 0.2 }, fov: 56 },
     },
     onde: {
-      // de frente para a placa (ela aponta para frentePlaca), um pouco abaixo dela para pegar o quiosque
-      foco: placa.clone().add(V(0, -1.2, 0)),
-      focoBaixo: placa.clone().add(V(0, -0.2, 0)),
+      // a placa é a protagonista: câmera de frente e perto, quase na altura dela
+      foco: placa.clone(),
       sombra: pontos.quiosque,
-      lado: { pos: placa.clone().addScaledVector(frentePlaca, 16).setY(placa.y - 1.9), tela: { x: 0.44, y: 0.02 }, fov: 46 },
-      baixo: { pos: placa.clone().addScaledVector(frentePlaca, 12.5).setY(placa.y - 2.9), tela: { x: 0, y: 0.42 }, fov: 58 },
+      lado: { pos: placa.clone().addScaledVector(frentePlaca, 10.5).setY(placa.y - 1.2), tela: { x: 0.58, y: 0.06 }, fov: 44 },
+      baixo: { pos: placa.clone().addScaledVector(frentePlaca, 12).setY(placa.y - 1.6), tela: { x: 0, y: 0.45 }, fov: 54 },
     },
     comes: {
       // as palavras CHURRASCO e BEBIDAS em pé no deck, com a churrasqueira e o balcão atrás
