@@ -45,7 +45,14 @@ function texturaPlaca(fonte) {
     ctx.fillStyle = MARCA.tinta;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.font = `700 132px ${fonte}`;
+    // o nome precisa caber antes do selo "ILHA 19": mede e reduz a fonte se passar
+    const largura = w - 214 - 40 - 28;
+    let corpo = 132;
+    ctx.font = `700 ${corpo}px ${fonte}`;
+    while (ctx.measureText('CARIOCLASSICO').width > largura && corpo > 60) {
+      corpo -= 4;
+      ctx.font = `700 ${corpo}px ${fonte}`;
+    }
     ctx.fillText('CARIOCLASSICO', 40, 150);
     ctx.fillStyle = MARCA.ferrugem;
     ctx.font = `500 34px ${INTER}`;

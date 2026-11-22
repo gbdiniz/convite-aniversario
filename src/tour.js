@@ -34,6 +34,8 @@ export function montarParadas(cena) {
   const mesa = pontos.mesa.clone().add(V(0, 1.5, 0));
   const mesaBaixo = pontos.mesa.clone().add(V(0, 1.1, 0));
   const frenteLousa = V(-3, 0, 9).sub(pontos.lousa).setY(0).normalize();
+  // a placa do quiosque foi modelada virada para (-18,5 ; 17) a partir do centro do quiosque
+  const frentePlaca = V(-18.5, 0, 17).normalize();
 
   return {
     inicio: {
@@ -52,10 +54,12 @@ export function montarParadas(cena) {
       baixo: { pos: lousa.clone().addScaledVector(frenteLousa, 3.6).add(V(0, 0.35, 0)), tela: { x: 0, y: 0.2 }, fov: 56 },
     },
     onde: {
-      foco: placa.clone().add(V(0, -1.6, 0)),
+      // de frente para a placa (ela aponta para frentePlaca), um pouco abaixo dela para pegar o quiosque
+      foco: placa.clone().add(V(0, -1.2, 0)),
+      focoBaixo: placa.clone().add(V(0, -0.2, 0)),
       sombra: pontos.quiosque,
-      lado: { pos: V(-2.5, 2.2, 6.5), tela: { x: 0.36, y: 0.04 }, fov: 50 },
-      baixo: { pos: V(-0.5, 2.4, 12.5), tela: { x: 0, y: 0.36 }, fov: 62 },
+      lado: { pos: placa.clone().addScaledVector(frentePlaca, 16).setY(placa.y - 1.9), tela: { x: 0.44, y: 0.02 }, fov: 46 },
+      baixo: { pos: placa.clone().addScaledVector(frentePlaca, 12.5).setY(placa.y - 2.9), tela: { x: 0, y: 0.42 }, fov: 58 },
     },
     comes: {
       foco: comes,
