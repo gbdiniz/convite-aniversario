@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { carregarGlb } from './modelos.js';
 import { alturaAreia } from './praia.js';
 import { rng, texturaCanvas } from './util.js';
 
@@ -25,26 +24,6 @@ const DECK_LZ = 9.2;
 // Raio e altura do beiral do telhado, onde as bandeirinhas se prendem
 const BEIRAL_RAIO = 4.7;
 const BEIRAL_Y = 2.7;
-
-// Cone de guarda-sol com gomos alternados (cores por vértice); usado nas barracas da praia
-export function geometriaGuardaSol(raio, altura, corA, corB, gomos = 12) {
-  const geo = new THREE.ConeGeometry(raio, altura, gomos, 1, true).toNonIndexed();
-  const cores = [];
-  const a = new THREE.Color(corA);
-  const b = new THREE.Color(corB);
-  const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i += 3) {
-    let ang = 0;
-    for (let k = 0; k < 3; k++) ang += Math.atan2(pos.getZ(i + k), pos.getX(i + k));
-    ang /= 3;
-    const gomo = Math.floor(((ang + Math.PI) / (Math.PI * 2)) * gomos);
-    const c = gomo % 2 === 0 ? a : b;
-    for (let k = 0; k < 3; k++) cores.push(c.r, c.g, c.b);
-  }
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(cores, 3));
-  geo.computeVertexNormals();
-  return geo;
-}
 
 // ---------------------------------------------------------------- texturas dos textos
 
@@ -275,12 +254,7 @@ function criarBaloes(grupo, mesa) {
 // ---------------------------------------------------------------- conjunto do quiosque
 
 export async function criarQuiosque({ fonte, gerente }) {
-  const draco = new DRACOLoader(gerente);
-  draco.setDecoderPath('/draco/');
-  const loader = new GLTFLoader(gerente);
-  loader.setDRACOLoader(draco);
-  const gltf = await loader.loadAsync('/models/quiosque.glb');
-  draco.dispose();
+  const gltf = await carregarGlb('/models/quiosque.glb', gerente);
 
   const grupo = new THREE.Group();
   const modelo = gltf.scene.getObjectByName('quiosque');

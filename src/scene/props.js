@@ -1,74 +1,110 @@
 import * as THREE from 'three';
 import { alturaAreia, linhaMar } from './praia.js';
-import { geometriaGuardaSol } from './kiosk.js';
+import { malha } from './modelos.js';
 import { fbm, rng } from './util.js';
 
 const dummy = new THREE.Object3D();
 
-// Barracas espalhadas pela areia ao longo da praia, cangas coloridas e restinga atrás.
-export function criarCenario({ qualidade }) {
+// Camada dos objetos repetidos da orla: a câmera e a sombra veem, o reflexo da água não
+// (economiza renderizar dezenas de barracas e coqueiros duas vezes por quadro).
+export const CAMADA_ORLA = 1;
+
+// Troca a cor das listras pela cor da instância, preservando o branco e o sombreado da textura.
+export function materialRecolorivel(base) {
+  const m = base.clone();
+  m.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <color_fragment>',
+      `#ifdef USE_COLOR
+        float maxC = max(max(diffuseColor.r, diffuseColor.g), diffuseColor.b);
+        float minC = min(min(diffuseColor.r, diffuseColor.g), diffuseColor.b);
+        float listra = smoothstep(0.06, 0.2, maxC - minC);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vColor.rgb * maxC, listra);
+      #endif`,
+    );
+  };
+  return m;
+}
+
+function instancias(fonte, qtd, recolorir = false) {
+  const material = recolorir ? materialRecolorivel(fonte.material) : fonte.material;
+  const im = new THREE.InstancedMesh(fonte.geometry, material, Math.max(1, qtd));
+  im.count = 0;
+  im.castShadow = true;
+  im.receiveShadow = true;
+  im.layers.set(CAMADA_ORLA);
+  return im;
+}
+
+// Barracas da orla (guarda-sol, cadeiras e canga do "Beach kit", CC BY 4.0) e restinga atrás.
+export function criarCenario({ qualidade, modelos }) {
   const grupo = new THREE.Group();
   const aleatorio = rng(2026);
+  const leve = qualidade !== 'alta';
 
-  // ---------- Guarda-sóis da praia ----------
-  const paleta = [
-    ['#ff6b4a', '#fbf7ee'],
-    ['#19b5ad', '#fbf7ee'],
-    ['#ffc93c', '#fbf7ee'],
-    ['#2f6fd6', '#fbf7ee'],
-  ];
+  // ---------- Barracas: guarda-sol + cadeiras + canga ----------
+  const paleta = ['#ff6b4a', '#19b5ad', '#ffc93c', '#2f6fd6'].map((c) => new THREE.Color(c));
   const posicoes = [];
-  // começa um pouco à frente da câmera e segue longe ao longo da praia
-  for (let z = 4; z > -520; z -= 5 + aleatorio() * 9) {
-    if (z > -22 && z < 6 && aleatorio() < 0.6) continue; // deixa a frente da câmera mais limpa
+  const limiteZ = leve ? -220 : -320;
+  for (let z = 4; z > limiteZ; z -= 6 + aleatorio() * 9) {
+    if (z > -22 && z < 6 && aleatorio() < 0.6) continue; // frente do quiosque mais limpa
     const n = 1 + Math.floor(aleatorio() * 2);
     for (let k = 0; k < n; k++) {
       const d = 4 + aleatorio() * 9; // distância da linha do mar
       const x = linhaMar(z) + d;
       if (x > 1 && z > -24 && z < 2) continue; // não invadir o deck
-      posicoes.push({ x, z: z + (aleatorio() - 0.5) * 3, cor: Math.floor(aleatorio() * paleta.length), inclina: (aleatorio() - 0.5) * 0.25 });
+      posicoes.push({ x, z: z + (aleatorio() - 0.5) * 3, cor: paleta[Math.floor(aleatorio() * paleta.length)] });
     }
   }
+  // cadeiras só nas barracas mais próximas (as de longe somem na névoa)
+  const zCadeiras = leve ? -90 : -150;
+  const comCadeira = posicoes.filter((p) => p.z > zCadeiras);
 
-  const hasteGeo = new THREE.CylinderGeometry(0.035, 0.035, 2.3, 5);
-  hasteGeo.translate(0, 1.15, 0);
-  const haste = new THREE.InstancedMesh(hasteGeo, new THREE.MeshStandardMaterial({ color: '#eeeeee', roughness: 0.6 }), posicoes.length);
-  const lonaMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: THREE.DoubleSide, flatShading: true });
-  const lonas = paleta.map(([a, b]) => {
-    const geo = geometriaGuardaSol(1.25, 0.48, a, b, 10);
-    geo.translate(0, 2.3 + 0.2, 0);
-    const contagem = posicoes.filter((p) => paleta[p.cor][0] === a).length;
-    const im = new THREE.InstancedMesh(geo, lonaMat, Math.max(1, contagem));
-    im.count = 0;
-    im.castShadow = true;
-    im.receiveShadow = true;
-    return im;
-  });
+  const sol = instancias(malha(modelos, 'guarda_sol'), posicoes.length, true);
+  const cadeiras = instancias(malha(modelos, 'cadeira_praia'), comCadeira.length * 2, true);
+  const cangas = instancias(malha(modelos, 'canga'), posicoes.length, true);
 
-  const cangaGeo = new THREE.PlaneGeometry(0.9, 1.7);
-  cangaGeo.rotateX(-Math.PI / 2);
-  const cangas = new THREE.InstancedMesh(cangaGeo, new THREE.MeshStandardMaterial({ roughness: 0.9 }), posicoes.length);
-  const coresCanga = ['#ff8a65', '#ffd166', '#06d6a0', '#118ab2', '#ef476f', '#ffffff'].map((c) => new THREE.Color(c));
-
-  posicoes.forEach((p, i) => {
+  for (const p of posicoes) {
     const y = alturaAreia(p.x, p.z);
-    dummy.position.set(p.x, y - 0.25, p.z);
-    dummy.rotation.set(p.inclina, aleatorio() * 6.28, p.inclina * 0.5);
+    const giro = aleatorio() * Math.PI * 2;
+    dummy.position.set(p.x, y - 0.12, p.z);
+    dummy.rotation.set((aleatorio() - 0.5) * 0.12, giro, (aleatorio() - 0.5) * 0.12);
+    dummy.scale.setScalar(0.92 + aleatorio() * 0.16);
+    dummy.updateMatrix();
+    sol.setColorAt(sol.count, p.cor);
+    sol.setMatrixAt(sol.count++, dummy.matrix);
+
+    // canga ao lado, virada de qualquer jeito
+    const ang = aleatorio() * Math.PI * 2;
+    dummy.position.set(p.x + Math.cos(ang) * 1.4, alturaAreia(p.x + Math.cos(ang) * 1.4, p.z + Math.sin(ang) * 1.4) + 0.015, p.z + Math.sin(ang) * 1.4);
+    dummy.rotation.set(0, aleatorio() * Math.PI * 2, 0);
     dummy.scale.setScalar(1);
     dummy.updateMatrix();
-    haste.setMatrixAt(i, dummy.matrix);
-    const im = lonas[p.cor];
-    im.setMatrixAt(im.count++, dummy.matrix);
+    cangas.setColorAt(cangas.count, paleta[Math.floor(aleatorio() * paleta.length)]);
+    cangas.setMatrixAt(cangas.count++, dummy.matrix);
 
-    dummy.position.set(p.x + 0.9 + aleatorio() * 0.5, y + 0.02, p.z + (aleatorio() - 0.5) * 1.2);
-    dummy.rotation.set(0, aleatorio() * 6.28, 0);
-    dummy.updateMatrix();
-    cangas.setMatrixAt(i, dummy.matrix);
-    cangas.setColorAt(i, coresCanga[i % coresCanga.length]);
-  });
-  haste.castShadow = true;
-  cangas.receiveShadow = true;
-  grupo.add(haste, cangas, ...lonas);
+    if (p.z > zCadeiras) {
+      // uma ou duas cadeiras na sombra, viradas mais ou menos para o mar (-x)
+      const qtd = 1 + (aleatorio() < 0.55 ? 1 : 0);
+      for (let c = 0; c < qtd; c++) {
+        const lado = (c === 0 ? 1 : -1) * (0.55 + aleatorio() * 0.35);
+        const cx = p.x + 0.3 + aleatorio() * 0.4;
+        const cz = p.z + lado;
+        dummy.position.set(cx, alturaAreia(cx, cz) - 0.03, cz);
+        dummy.rotation.set(0, -Math.PI / 2 + (aleatorio() - 0.5) * 0.8, 0);
+        dummy.updateMatrix();
+        cadeiras.setColorAt(cadeiras.count, p.cor);
+        cadeiras.setMatrixAt(cadeiras.count++, dummy.matrix);
+      }
+    }
+  }
+  for (const im of [sol, cadeiras, cangas]) {
+    im.instanceMatrix.needsUpdate = true;
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    im.computeBoundingSphere();
+  }
+  cangas.castShadow = false;
+  grupo.add(sol, cadeiras, cangas);
 
   // ---------- Restinga (vegetação baixa atrás da praia) ----------
   const qtdRestinga = qualidade === 'alta' ? 900 : 500;

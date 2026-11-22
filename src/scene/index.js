@@ -5,7 +5,8 @@ import { criarAreia } from './sand.js';
 import { criarQuiosque } from './kiosk.js';
 import { criarChurrasqueira } from './grill.js';
 import { criarCoqueiros } from './palms.js';
-import { criarCenario } from './props.js';
+import { criarCenario, CAMADA_ORLA } from './props.js';
+import { carregarGlb } from './modelos.js';
 import { criarGaivotas } from './birds.js';
 import { criarLetras } from './letters.js';
 
@@ -81,8 +82,12 @@ export async function criarCena(canvas, { fonte, nome, idade, aoProgresso = () =
   const areia = criarAreia({ qualidade });
   const quiosque = await criarQuiosque({ fonte, gerente });
   const churrasqueira = criarChurrasqueira({ ancora: quiosque.ancoraChurrasqueira, materialBrasa: quiosque.materialBrasa, qualidade });
-  const coqueiros = criarCoqueiros();
-  const cenario = criarCenario({ qualidade });
+  const modelosPraia = await carregarGlb('/models/praia.glb', gerente);
+  const coqueiros = criarCoqueiros({ modelos: modelosPraia });
+  const cenario = criarCenario({ qualidade, modelos: modelosPraia });
+  // barracas e coqueiros ficam na camada da orla: câmera e sombra veem, o reflexo da água não
+  camera.layers.enable(CAMADA_ORLA);
+  sol.shadow.camera.layers.enable(CAMADA_ORLA);
   const gaivotas = criarGaivotas();
   const letras = await criarLetras({ nome, idade });
   scene.add(mar.mesh, areia.mesh, quiosque.grupo, churrasqueira.grupo, coqueiros.grupo, cenario.grupo, gaivotas.grupo, letras.grupo);

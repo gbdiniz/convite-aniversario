@@ -170,7 +170,7 @@ async function iniciar() {
   function liberarMenu() {
     menuPronto = true;
     parallax.ligar(true);
-    gsap.to('#som', { autoAlpha: 1, duration: 0.5 });
+    gsap.to(['#som', '#creditos-botao'], { autoAlpha: 1, duration: 0.5 });
     gsap.fromTo('#menu', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 });
     gsap.from('#menu li', { y: 16, autoAlpha: 0, duration: 0.5, ease: 'power3.out', stagger: 0.06 });
     const destino = paradaDoHash();
@@ -217,7 +217,7 @@ async function iniciar() {
     liberarMenu();
   }
   if (params.has('sem-ui')) {
-    for (const s of ['#menu', '#painel', '#som', '#saudacao-bloco', '#portal']) $(s)?.remove();
+    for (const s of ['#menu', '#painel', '#som', '#creditos-botao', '#saudacao-bloco', '#portal']) $(s)?.remove();
   }
 }
 
