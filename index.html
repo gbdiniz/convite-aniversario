@@ -21,12 +21,10 @@
 
     <script type="module" src="/src/main.js"></script>
   </head>
-  <body class="min-h-svh bg-[#9fd2ea] font-sans text-oceano antialiased selection:bg-coral/30">
+  <body class="h-dvh overflow-hidden bg-[#9fd2ea] font-sans text-oceano antialiased selection:bg-coral/30">
     <canvas id="cena" aria-hidden="true" class="fixed inset-0 h-lvh w-full"></canvas>
     <!-- Fallback sem WebGL: imagem da cena -->
-    <div id="poster" aria-hidden="true" class="fixed inset-0 hidden h-lvh w-full bg-[url(/poster.jpg)] bg-cover bg-[position:70%_center] data-ativo:block"></div>
-    <!-- Véu que clareia a cena atrás dos cards no celular, para leitura -->
-    <div aria-hidden="true" class="pointer-events-none fixed inset-x-0 bottom-0 h-[45lvh] bg-linear-to-t from-[#0e3b43]/25 to-transparent lg:hidden"></div>
+    <div id="poster" aria-hidden="true" class="fixed inset-0 hidden h-lvh w-full bg-[url(/poster.jpg)] bg-cover bg-center data-ativo:block"></div>
 
     <!-- Portal: carregamento + botão de abrir (o toque libera giroscópio e áudio no iPhone) -->
     <div id="portal" class="fixed inset-0 z-40 grid place-items-center p-5">
@@ -36,195 +34,179 @@
         <div class="mt-6 h-1.5 overflow-hidden rounded-full bg-oceano/10" data-carregando>
           <div id="portal-barra" class="h-full w-0 rounded-full bg-turquesa"></div>
         </div>
-        <button
-          id="abrir"
-          type="button"
-          disabled
-          class="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-coral px-6 font-display text-lg font-bold text-white shadow-[0_10px_24px_-10px_var(--color-coral-escuro)] transition-colors hover:bg-coral-escuro focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-oceano disabled:cursor-wait disabled:bg-oceano/25 disabled:shadow-none"
-        >
+        <button id="abrir" type="button" disabled
+          class="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-coral px-6 font-display text-lg font-bold text-white shadow-[0_10px_24px_-10px_var(--color-coral-escuro)] transition-colors hover:bg-coral-escuro focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-oceano disabled:cursor-wait disabled:bg-oceano/25 disabled:shadow-none">
           <span id="abrir-texto">Carregando a praia…</span>
         </button>
       </div>
     </div>
 
-    <main id="convite" class="relative z-10 mx-auto w-full max-w-md px-4 pb-28 lg:mx-0 lg:ml-[max(2.5rem,6vw)] lg:max-w-[28rem] lg:px-0" inert>
-      <!-- Abertura: título sobre o céu -->
-      <section id="abertura" class="flex min-h-svh flex-col justify-between pt-[max(env(safe-area-inset-top),2.5rem)] pb-6 lg:min-h-0 lg:pt-16 lg:pb-8">
-        <div class="text-white sombra-ceu">
-          <p id="saudacao" class="invisible font-display text-lg font-semibold" data-intro="kicker"></p>
-          <h1 class="mt-1 font-display leading-[0.82] font-extrabold tracking-tight">
-            <span id="titulo-nome" class="invisible block text-[clamp(4.25rem,21vw,7.5rem)]">Gabriel</span>
-            <span id="titulo-idade" class="invisible block text-[clamp(5.5rem,30vw,10rem)] text-sol">19</span>
-          </h1>
-          <p id="chamada" class="invisible mt-3 max-w-[18rem] font-display text-xl leading-snug font-semibold text-balance" data-intro="kicker">
-            Bora comemorar meus 19 na praia!
-          </p>
+    <!-- Vista inicial: saudação sobre o céu -->
+    <header id="saudacao-bloco" class="invisible pointer-events-none fixed inset-x-0 top-0 z-20 px-5 pt-[max(env(safe-area-inset-top),1.5rem)] text-center text-white sombra-ceu lg:pt-10">
+      <p id="saudacao" class="font-display text-lg font-semibold lg:text-xl"></p>
+      <h1 class="mx-auto mt-1 max-w-[22rem] font-display text-[1.75rem] leading-tight font-extrabold text-balance lg:max-w-none lg:text-4xl"><span id="titulo-sr" class="sr-only"></span><span id="chamada"></span></h1>
+      <p class="mt-2 text-sm font-medium opacity-90 lg:text-base">
+        <span class="lg:hidden">Toca no menu aí embaixo pra ver tudo</span>
+        <span class="hidden lg:inline">Escolhe no menu pra ver tudo</span>
+      </p>
+    </header>
+
+    <!-- Menu: barra de abas no celular, coluna à esquerda no desktop -->
+    <nav id="menu" aria-label="Partes do convite"
+      class="vidro invisible fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 rounded-[1.75rem] p-1.5 lg:inset-x-auto lg:top-1/2 lg:bottom-auto lg:left-[max(2rem,4vw)] lg:w-56 lg:-translate-y-1/2 lg:p-2">
+      <ul class="grid grid-cols-5 gap-1 lg:grid-cols-1">
+        <li>
+          <a href="#inicio" data-parada="inicio" class="flex h-full min-h-14 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1 py-1.5 text-center text-[11px] leading-tight font-semibold text-oceano transition-colors hover:bg-white/60 focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-coral aria-[current=page]:bg-oceano aria-[current=page]:text-white lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-base">
+            <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7" /><path d="M5.5 9v11h13V9" /><path d="M10 20v-5.5h4V20" /></svg>
+            Início
+          </a>
+        </li>
+        <li>
+          <a href="#quando" data-parada="quando" class="flex h-full min-h-14 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1 py-1.5 text-center text-[11px] leading-tight font-semibold text-oceano transition-colors hover:bg-white/60 focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-coral aria-[current=page]:bg-oceano aria-[current=page]:text-white lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-base">
+            <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3" /><path d="M3 9.5h18M8 2.5v4M16 2.5v4" /></svg>
+            Quando
+          </a>
+        </li>
+        <li>
+          <a href="#onde" data-parada="onde" class="flex h-full min-h-14 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1 py-1.5 text-center text-[11px] leading-tight font-semibold text-oceano transition-colors hover:bg-white/60 focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-coral aria-[current=page]:bg-oceano aria-[current=page]:text-white lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-base">
+            <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5s-7-6.1-7-11.5a7 7 0 0 1 14 0c0 5.4-7 11.5-7 11.5Z" /><circle cx="12" cy="10" r="2.6" /></svg>
+            Onde
+          </a>
+        </li>
+        <li>
+          <a href="#comes" data-parada="comes" class="flex h-full min-h-14 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1 py-1.5 text-center text-[11px] leading-tight font-semibold text-oceano transition-colors hover:bg-white/60 focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-coral aria-[current=page]:bg-oceano aria-[current=page]:text-white lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-base">
+            <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c.8 3-2.8 4.6-2.8 8a2.8 2.8 0 0 0 5.6 0c0-1-.4-1.9-.9-2.6 2 .9 3.6 3 3.6 5.6a5.5 5.5 0 0 1-11 0C6.5 8.8 11 7 12 2.5Z" /><path d="M6 21.5h12" /></svg>
+            Comes &amp; bebes
+          </a>
+        </li>
+        <li>
+          <a href="#confirmar" data-parada="confirmar" class="flex h-full min-h-14 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1 py-1.5 text-center text-[11px] leading-tight font-semibold text-oceano transition-colors hover:bg-white/60 focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-coral aria-[current=page]:bg-coral aria-[current=page]:text-white lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-base">
+            <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.8 2.8L16.5 9.5" /></svg>
+            Confirmar
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Painel dos cards: sobe por baixo no celular, fica ao lado do menu no desktop -->
+    <section id="painel" aria-live="polite"
+      class="fixed inset-x-3 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+5.25rem)] z-20 flex max-h-[52svh] flex-col lg:inset-x-auto lg:top-1/2 lg:bottom-auto lg:left-[calc(max(2rem,4vw)+15rem)] lg:max-h-[84svh] lg:w-[26rem] lg:-translate-y-1/2">
+
+      <!-- Quando -->
+      <article data-card="quando" hidden tabindex="-1" aria-labelledby="t-quando" class="vidro min-h-0 overflow-y-auto overscroll-contain rounded-3xl p-5 outline-none">
+        <h2 id="t-quando" class="font-display text-sm font-semibold tracking-[0.14em] text-turquesa-escuro uppercase">Quando</h2>
+        <p class="mt-1 font-display text-[1.75rem] leading-tight font-extrabold" data-texto="dataExtenso"></p>
+        <p class="text-lg text-oceano-claro" data-texto="horaTexto"></p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <a data-link="google-agenda" target="_blank" rel="noopener" class="inline-flex min-h-10 items-center rounded-full bg-oceano px-4 text-sm font-semibold text-white transition-colors hover:bg-oceano-claro focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-coral">Salvar no Google Agenda</a>
+          <a data-link="ics" href="/niver-gabriel.ics" download class="inline-flex min-h-10 items-center rounded-full bg-white/70 px-4 text-sm font-semibold text-oceano ring-1 ring-oceano/15 transition-colors hover:bg-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-coral">iPhone / Outlook</a>
         </div>
-        <p class="invisible flex items-center gap-2 self-center rounded-full bg-oceano/35 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm lg:hidden" data-intro="dica">
-          Rola pra ver os detalhes
-          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
-        </p>
-      </section>
+        <a href="#onde" class="mt-5 flex min-h-11 items-center justify-between rounded-2xl bg-oceano/8 px-4 font-semibold text-oceano transition-colors hover:bg-oceano/15 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-coral">Próximo: Onde <span aria-hidden="true">→</span></a>
+      </article>
 
-      <div class="space-y-4" id="cards">
-        <!-- Quando -->
-        <article class="vidro invisible rounded-3xl p-5" data-card>
-          <div class="flex gap-4">
-            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-turquesa text-white" aria-hidden="true">
-              <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3" /><path d="M3 9.5h18M8 2.5v4M16 2.5v4" /></svg>
-            </span>
-            <div class="min-w-0 flex-1">
-              <h2 class="font-display text-sm font-semibold tracking-[0.14em] text-turquesa-escuro uppercase">Quando</h2>
-              <p class="mt-1 font-display text-2xl leading-tight font-bold" data-texto="dataExtenso"></p>
-              <p class="text-lg text-oceano-claro" data-texto="horaTexto"></p>
-              <div class="mt-4 flex flex-wrap gap-2">
-                <a data-link="google-agenda" target="_blank" rel="noopener" class="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-oceano px-4 text-sm font-semibold text-white transition-colors hover:bg-oceano-claro focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-coral">
-                  Salvar no Google Agenda
-                </a>
-                <a data-link="ics" href="/niver-gabriel.ics" download class="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white/70 px-4 text-sm font-semibold text-oceano ring-1 ring-oceano/15 transition-colors hover:bg-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-coral">
-                  iPhone / Outlook
-                </a>
-              </div>
-            </div>
+      <!-- Onde -->
+      <article data-card="onde" hidden tabindex="-1" aria-labelledby="t-onde" class="vidro min-h-0 overflow-y-auto overscroll-contain rounded-3xl p-5 outline-none">
+        <h2 id="t-onde" class="font-display text-sm font-semibold tracking-[0.14em] text-turquesa-escuro uppercase">Onde</h2>
+        <p class="mt-1 font-display text-[1.75rem] leading-tight font-extrabold"><span data-texto="quiosque"></span> · <span class="whitespace-nowrap" data-texto="ponto"></span></p>
+        <p class="text-oceano-claro"><span data-texto="praia"></span> — <span data-texto="endereco"></span></p>
+        <p class="mt-2">Tem um espaço reservado pra gente no quiosque.</p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <a data-link="maps" target="_blank" rel="noopener" class="inline-flex min-h-10 items-center rounded-full bg-oceano px-4 text-sm font-semibold text-white transition-colors hover:bg-oceano-claro focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-coral">Abrir no Maps</a>
+          <a data-link="waze" target="_blank" rel="noopener" class="inline-flex min-h-10 items-center rounded-full bg-white/70 px-4 text-sm font-semibold text-oceano ring-1 ring-oceano/15 transition-colors hover:bg-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-coral">Ir com Waze</a>
+        </div>
+        <div id="card-estacionamento" class="mt-4 hidden rounded-2xl bg-white/50 p-4 data-ativo:block">
+          <h3 class="text-sm font-semibold">Estacionamento</h3>
+          <p class="mt-1 text-oceano-claro" data-texto="estacionamento"></p>
+        </div>
+        <a href="#comes" class="mt-5 flex min-h-11 items-center justify-between rounded-2xl bg-oceano/8 px-4 font-semibold text-oceano transition-colors hover:bg-oceano/15 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-coral">Próximo: Comes &amp; bebes <span aria-hidden="true">→</span></a>
+      </article>
+
+      <!-- Comes & bebes -->
+      <article data-card="comes" hidden tabindex="-1" aria-labelledby="t-comes" class="vidro min-h-0 overflow-y-auto overscroll-contain rounded-3xl p-5 outline-none">
+        <h2 id="t-comes" class="font-display text-sm font-semibold tracking-[0.14em] text-turquesa-escuro uppercase">Comes &amp; bebes</h2>
+        <div class="mt-2 flex gap-3">
+          <span class="grid size-10 shrink-0 place-items-center rounded-2xl bg-sol text-oceano" aria-hidden="true">
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.8 3-2.8 4.6-2.8 8a2.8 2.8 0 0 0 5.6 0c0-1-.4-1.9-.9-2.6 2 .9 3.6 3 3.6 5.6a5.5 5.5 0 0 1-11 0C6.5 8.8 11 7 12 2.5Z" /></svg>
+          </span>
+          <div>
+            <p class="font-display text-xl leading-tight font-extrabold">O churrasco é por minha conta.</p>
+            <p class="text-oceano-claro">É só chegar com fome.</p>
           </div>
-        </article>
-
-        <!-- Onde -->
-        <article class="vidro invisible rounded-3xl p-5" data-card>
-          <div class="flex gap-4">
-            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-coral text-white" aria-hidden="true">
-              <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5s-7-6.1-7-11.5a7 7 0 0 1 14 0c0 5.4-7 11.5-7 11.5Z" /><circle cx="12" cy="10" r="2.6" /></svg>
-            </span>
-            <div class="min-w-0 flex-1">
-              <h2 class="font-display text-sm font-semibold tracking-[0.14em] text-turquesa-escuro uppercase">Onde</h2>
-              <p class="mt-1 font-display text-2xl leading-tight font-bold"><span data-texto="quiosque"></span> · <span class="whitespace-nowrap" data-texto="ponto"></span></p>
-              <p class="text-oceano-claro"><span data-texto="praia"></span> — <span data-texto="endereco"></span></p>
-              <p class="mt-2">Tem um espaço reservado pra gente no quiosque.</p>
-              <div class="mt-4 flex flex-wrap gap-2">
-                <a data-link="maps" target="_blank" rel="noopener" class="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-oceano px-4 text-sm font-semibold text-white transition-colors hover:bg-oceano-claro focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-coral">
-                  Abrir no Maps
-                </a>
-                <a data-link="waze" target="_blank" rel="noopener" class="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white/70 px-4 text-sm font-semibold text-oceano ring-1 ring-oceano/15 transition-colors hover:bg-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-coral">
-                  Ir com Waze
-                </a>
-              </div>
-            </div>
+        </div>
+        <div class="mt-4 flex gap-3">
+          <span class="grid size-10 shrink-0 place-items-center rounded-2xl bg-turquesa text-white" aria-hidden="true">
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h10v12a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 6 19V7Z" /><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M6 7c0-2 1.5-3.5 3.5-3.5.8-1 3.2-1 4 0C15.2 3.5 16 5 16 7" /></svg>
+          </span>
+          <div>
+            <p class="font-display text-xl leading-tight font-extrabold">Bebida é só do quiosque.</p>
+            <p class="text-oceano-claro">Compra lá e consome lá. Não rola levar bebida de fora, beleza?</p>
           </div>
-        </article>
+        </div>
+        <a href="#confirmar" class="mt-5 flex min-h-11 items-center justify-between rounded-2xl bg-coral px-4 font-semibold text-white transition-colors hover:bg-coral-escuro focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-oceano">Próximo: Confirmar presença <span aria-hidden="true">→</span></a>
+      </article>
 
-        <!-- Churrasco e bebidas -->
-        <article class="vidro invisible rounded-3xl p-5" data-card>
-          <div class="flex gap-4">
-            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-sol text-oceano" aria-hidden="true">
-              <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.8 3-2.8 4.6-2.8 8a2.8 2.8 0 0 0 5.6 0c0-1-.4-1.9-.9-2.6 2 .9 3.6 3 3.6 5.6a5.5 5.5 0 0 1-11 0C6.5 8.8 11 7 12 2.5Z" /><path d="M6 21.5h12" /></svg>
-            </span>
-            <div class="min-w-0 flex-1">
-              <h2 class="font-display text-sm font-semibold tracking-[0.14em] text-turquesa-escuro uppercase">Churrasco</h2>
-              <p class="mt-1 font-display text-2xl leading-tight font-bold">É por minha conta.</p>
-              <p class="text-oceano-claro">É só chegar com fome.</p>
-            </div>
+      <!-- Confirmar -->
+      <article data-card="confirmar" hidden tabindex="-1" aria-labelledby="t-confirmar" class="vidro min-h-0 overflow-y-auto overscroll-contain rounded-3xl p-5 outline-none">
+        <h2 id="t-confirmar" class="font-display text-sm font-semibold tracking-[0.14em] text-turquesa-escuro uppercase">Confirma aí</h2>
+        <p class="mt-1 font-display text-[1.75rem] leading-tight font-extrabold">Vai colar?</p>
+        <p class="text-oceano-claro">Confirma até <span data-texto="prazoTexto"></span>, pra eu calcular a carne.</p>
+
+        <div id="rsvp-feito" class="mt-4 hidden rounded-2xl bg-turquesa/15 p-4 data-ativo:block" aria-live="polite">
+          <p id="rsvp-feito-texto" class="font-semibold"></p>
+          <button type="button" id="rsvp-alterar" class="mt-2 text-sm font-semibold text-turquesa-escuro underline underline-offset-4 hover:text-oceano focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-coral">Alterar resposta</button>
+        </div>
+
+        <p id="rsvp-encerrado" class="mt-4 hidden rounded-2xl bg-oceano/8 p-4 font-semibold data-ativo:block">As confirmações encerraram. Fala direto com o Gabriel!</p>
+
+        <form id="rsvp-form" class="mt-4 space-y-4 data-oculto:hidden" novalidate>
+          <div>
+            <label for="rsvp-nome" class="text-sm font-semibold">Seu nome</label>
+            <input id="rsvp-nome" name="nome" type="text" required maxlength="60" autocomplete="name" placeholder="Nome e sobrenome"
+              class="mt-1 block min-h-12 w-full rounded-2xl border-0 bg-white/80 px-4 text-base text-oceano ring-1 ring-oceano/15 placeholder:text-oceano/40 focus:ring-3 focus:ring-turquesa focus:outline-none aria-invalid:ring-2 aria-invalid:ring-coral" />
           </div>
-          <hr class="my-4 border-oceano/10" />
-          <div class="flex gap-4">
-            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-oceano text-white" aria-hidden="true">
-              <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h10v12a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 6 19V7Z" /><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M6 7c0-2 1.5-3.5 3.5-3.5.8-1 3.2-1 4 0C15.2 3.5 16 5 16 7" /></svg>
-            </span>
-            <div class="min-w-0 flex-1">
-              <h2 class="font-display text-sm font-semibold tracking-[0.14em] text-turquesa-escuro uppercase">Bebidas</h2>
-              <p class="mt-1 font-display text-2xl leading-tight font-bold">Só do quiosque.</p>
-              <p class="text-oceano-claro">Compra lá e consome lá. Não rola levar bebida de fora, beleza?</p>
+          <fieldset>
+            <legend class="text-sm font-semibold">Você vai?</legend>
+            <div class="mt-1 grid grid-cols-2 gap-2">
+              <label class="relative flex min-h-12 cursor-pointer items-center justify-center rounded-2xl bg-white/70 px-3 font-semibold ring-1 ring-oceano/15 transition-colors has-checked:bg-turquesa has-checked:text-white has-checked:ring-turquesa has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-coral">
+                <input type="radio" name="vai" value="sim" class="sr-only" checked />
+                Vou!
+              </label>
+              <label class="relative flex min-h-12 cursor-pointer items-center justify-center rounded-2xl bg-white/70 px-3 font-semibold ring-1 ring-oceano/15 transition-colors has-checked:bg-oceano has-checked:text-white has-checked:ring-oceano has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-coral">
+                <input type="radio" name="vai" value="nao" class="sr-only" />
+                Não vou poder
+              </label>
             </div>
+          </fieldset>
+          <div id="rsvp-acompanhantes" class="data-oculto:hidden">
+            <p class="text-sm font-semibold" id="rsvp-acomp-rotulo">Acompanhantes <span class="font-normal text-oceano-claro">(até <span data-texto="maxAcompanhantes"></span>)</span></p>
+            <div class="mt-1 inline-flex items-center rounded-2xl bg-white/80 ring-1 ring-oceano/15" role="group" aria-labelledby="rsvp-acomp-rotulo">
+              <button type="button" data-passo="-1" aria-label="Menos um acompanhante" class="grid size-12 place-items-center rounded-l-2xl text-2xl font-bold text-oceano hover:bg-white disabled:opacity-30 focus-visible:outline-3 focus-visible:outline-coral">−</button>
+              <output id="rsvp-qtd" class="w-10 text-center font-display text-xl font-bold" aria-live="polite">0</output>
+              <button type="button" data-passo="1" aria-label="Mais um acompanhante" class="grid size-12 place-items-center rounded-r-2xl text-2xl font-bold text-oceano hover:bg-white disabled:opacity-30 focus-visible:outline-3 focus-visible:outline-coral">+</button>
+            </div>
+            <div id="rsvp-nomes" class="mt-3 space-y-2"></div>
           </div>
-        </article>
-
-        <!-- Estacionamento (some enquanto o texto estiver vazio no config) -->
-        <article id="card-estacionamento" class="vidro invisible hidden rounded-3xl p-5 data-ativo:block" data-card>
-          <div class="flex gap-4">
-            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-turquesa text-white" aria-hidden="true">
-              <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4" /><path d="M9.5 16.5v-9h3.2a2.8 2.8 0 0 1 0 5.6H9.5" /></svg>
-            </span>
-            <div class="min-w-0 flex-1">
-              <h2 class="font-display text-sm font-semibold tracking-[0.14em] text-turquesa-escuro uppercase">Estacionamento</h2>
-              <p class="mt-1" data-texto="estacionamento"></p>
-            </div>
+          <!-- Armadilha para robôs: pessoas não veem nem preenchem -->
+          <div class="absolute -left-[9999px]" aria-hidden="true">
+            <label for="rsvp-site">Não preencha</label>
+            <input id="rsvp-site" name="site" type="text" tabindex="-1" autocomplete="off" />
           </div>
-        </article>
+          <button type="submit" class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-coral px-6 font-display text-lg font-bold text-white shadow-[0_10px_24px_-10px_var(--color-coral-escuro)] transition-colors hover:bg-coral-escuro focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-oceano disabled:cursor-wait disabled:opacity-60">
+            <span id="rsvp-botao">Confirmar presença</span>
+          </button>
+          <p id="rsvp-status" class="min-h-6 text-sm font-semibold data-[tom=erro]:text-coral-escuro data-[tom=ok]:text-turquesa-escuro" role="status" aria-live="polite"></p>
+        </form>
+      </article>
+    </section>
 
-        <!-- Confirmação de presença -->
-        <article id="rsvp" class="vidro invisible rounded-3xl p-5 scroll-mt-6" data-card>
-          <h2 class="font-display text-sm font-semibold tracking-[0.14em] text-turquesa-escuro uppercase">Confirma aí</h2>
-          <p class="mt-1 font-display text-2xl leading-tight font-bold">Vai colar?</p>
-          <p class="text-oceano-claro">Confirma até <span data-texto="prazoTexto"></span>, pra eu calcular a carne.</p>
-
-          <!-- Já confirmou neste aparelho -->
-          <div id="rsvp-feito" class="mt-4 hidden rounded-2xl bg-turquesa/15 p-4 data-ativo:block" aria-live="polite">
-            <p id="rsvp-feito-texto" class="font-semibold"></p>
-            <button type="button" id="rsvp-alterar" class="mt-2 text-sm font-semibold text-turquesa-escuro underline underline-offset-4 hover:text-oceano focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-coral">Alterar resposta</button>
-          </div>
-
-          <!-- Prazo encerrado -->
-          <p id="rsvp-encerrado" class="mt-4 hidden rounded-2xl bg-oceano/8 p-4 font-semibold data-ativo:block">
-            As confirmações encerraram. Fala direto com o Gabriel!
-          </p>
-
-          <form id="rsvp-form" class="mt-4 space-y-4 data-oculto:hidden" novalidate>
-            <div>
-              <label for="rsvp-nome" class="text-sm font-semibold">Seu nome</label>
-              <input id="rsvp-nome" name="nome" type="text" required maxlength="60" autocomplete="name" placeholder="Nome e sobrenome"
-                class="mt-1 block min-h-12 w-full rounded-2xl border-0 bg-white/80 px-4 text-base text-oceano ring-1 ring-oceano/15 placeholder:text-oceano/40 focus:ring-3 focus:ring-turquesa focus:outline-none aria-invalid:ring-2 aria-invalid:ring-coral" />
-            </div>
-
-            <fieldset>
-              <legend class="text-sm font-semibold">Você vai?</legend>
-              <div class="mt-1 grid grid-cols-2 gap-2">
-                <label class="relative flex min-h-12 cursor-pointer items-center justify-center rounded-2xl bg-white/70 px-3 font-semibold ring-1 ring-oceano/15 transition-colors has-checked:bg-turquesa has-checked:text-white has-checked:ring-turquesa has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-coral">
-                  <input type="radio" name="vai" value="sim" class="sr-only" checked />
-                  Vou!
-                </label>
-                <label class="relative flex min-h-12 cursor-pointer items-center justify-center rounded-2xl bg-white/70 px-3 font-semibold ring-1 ring-oceano/15 transition-colors has-checked:bg-oceano has-checked:text-white has-checked:ring-oceano has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-coral">
-                  <input type="radio" name="vai" value="nao" class="sr-only" />
-                  Não vou poder
-                </label>
-              </div>
-            </fieldset>
-
-            <div id="rsvp-acompanhantes" class="data-oculto:hidden">
-              <p class="text-sm font-semibold" id="rsvp-acomp-rotulo">Acompanhantes <span class="font-normal text-oceano-claro">(até <span data-texto="maxAcompanhantes"></span>)</span></p>
-              <div class="mt-1 inline-flex items-center rounded-2xl bg-white/80 ring-1 ring-oceano/15" role="group" aria-labelledby="rsvp-acomp-rotulo">
-                <button type="button" data-passo="-1" aria-label="Menos um acompanhante" class="grid size-12 place-items-center rounded-l-2xl text-2xl font-bold text-oceano hover:bg-white disabled:opacity-30 focus-visible:outline-3 focus-visible:outline-coral">−</button>
-                <output id="rsvp-qtd" class="w-10 text-center font-display text-xl font-bold" aria-live="polite">0</output>
-                <button type="button" data-passo="1" aria-label="Mais um acompanhante" class="grid size-12 place-items-center rounded-r-2xl text-2xl font-bold text-oceano hover:bg-white disabled:opacity-30 focus-visible:outline-3 focus-visible:outline-coral">+</button>
-              </div>
-              <div id="rsvp-nomes" class="mt-3 space-y-2"></div>
-            </div>
-
-            <!-- Armadilha para robôs: pessoas não veem nem preenchem -->
-            <div class="absolute -left-[9999px]" aria-hidden="true">
-              <label for="rsvp-site">Não preencha</label>
-              <input id="rsvp-site" name="site" type="text" tabindex="-1" autocomplete="off" />
-            </div>
-
-            <button type="submit" class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-coral px-6 font-display text-lg font-bold text-white shadow-[0_10px_24px_-10px_var(--color-coral-escuro)] transition-colors hover:bg-coral-escuro focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-oceano disabled:cursor-wait disabled:opacity-60">
-              <span id="rsvp-botao">Confirmar presença</span>
-            </button>
-            <p id="rsvp-status" class="min-h-6 text-sm font-semibold data-[tom=erro]:text-coral-escuro data-[tom=ok]:text-turquesa-escuro" role="status" aria-live="polite"></p>
-          </form>
-        </article>
-      </div>
-    </main>
-
-    <!-- Controles flutuantes (fora do <main>, que o GSAP anima: fixed dentro dele ficaria preso) -->
+    <!-- Som: no alto no celular (a barra de abas ocupa o rodapé), no canto inferior no desktop -->
     <button id="som" type="button" aria-pressed="false" aria-label="Ligar som da praia"
-      class="vidro invisible fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 grid size-12 place-items-center rounded-full text-oceano transition-colors hover:bg-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-coral">
+      class="vidro invisible fixed top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-30 grid size-11 place-items-center rounded-full text-oceano transition-colors hover:bg-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-coral lg:top-auto lg:right-6 lg:bottom-6 lg:size-12">
       <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
         <path data-som="on" class="hidden" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
         <path data-som="off" d="m16 9.5 5 5m0-5-5 5" />
       </svg>
-    </button>
-    <button id="pular" type="button"
-      class="vidro invisible fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-30 min-h-11 -translate-x-1/2 rounded-full px-5 text-sm font-semibold text-oceano hover:bg-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-coral">
-      Pular intro
     </button>
   </body>
 </html>

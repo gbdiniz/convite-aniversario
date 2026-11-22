@@ -25,6 +25,6 @@ export const GLSL_PRAIA = /* glsl */ `
   float alcanceOnda(float z, float t) {
     float fase = t * 0.55 + z * 0.018 + sin(z * 0.07) * 0.8;
     float onda = 0.5 + 0.5 * sin(fase);
-    return 0.4 + 3.2 * onda * onda;
+    return 0.4 + 3.8 * onda * onda;
   }
 `;

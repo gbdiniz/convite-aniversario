@@ -114,7 +114,7 @@ export function criarCenario({ qualidade }) {
   avenida.position.set(230, 3.6, -1500);
   grupo.add(terra, avenida);
 
-  // ---------- Morros ao fundo e ilhas no horizonte ----------
+  // ---------- Morros ao fundo da orla ----------
   const morroMat = new THREE.MeshStandardMaterial({ color: '#56745c', roughness: 1, flatShading: true });
   const morro = (x, z, raio, altura, semente) => {
     const r = rng(semente);
@@ -140,9 +140,6 @@ export function criarCenario({ qualidade }) {
     morro(160, -2300, 380, 260, 1),
     morro(-60, -2600, 300, 340, 2), // pedra ao fundo da orla
     morro(420, -2200, 260, 180, 3),
-    morro(-900, -900, 140, 70, 4), // ilhas no mar
-    morro(-1100, -700, 80, 40, 5),
-    morro(-1300, 300, 120, 55, 6),
   );
 
   return { grupo };

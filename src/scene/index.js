@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { criarCeu, criarNuvens } from './sky.js';
+import { criarCeu } from './sky.js';
 import { criarMar } from './water.js';
 import { criarAreia } from './sand.js';
 import { criarQuiosque } from './kiosk.js';
@@ -7,18 +7,7 @@ import { criarChurrasqueira } from './grill.js';
 import { criarCoqueiros } from './palms.js';
 import { criarCenario } from './props.js';
 import { criarGaivotas } from './birds.js';
-
-// Enquadramentos finais por proporção de tela. No desktop os cards ficam à esquerda
-// (sobre o mar); no celular os cards sobem por baixo, então o quiosque fica no alto do quadro.
-export function poseFinal(aspecto) {
-  if (aspecto < 0.75) {
-    return { pos: new THREE.Vector3(0.5, 1.9, 15), alvo: new THREE.Vector3(11.5, 5.0, -7.5), fov: 68 };
-  }
-  if (aspecto < 1.25) {
-    return { pos: new THREE.Vector3(-3, 1.8, 12), alvo: new THREE.Vector3(7.5, 4.2, -11), fov: 56 };
-  }
-  return { pos: new THREE.Vector3(-3, 1.7, 9), alvo: new THREE.Vector3(5, 3.8, -14), fov: 50 };
-}
+import { criarLetras } from './letters.js';
 
 export function detectarQualidade() {
   const forcada = new URLSearchParams(location.search).get('qualidade');
@@ -27,7 +16,7 @@ export function detectarQualidade() {
   return toque || Math.min(screen.width, screen.height) < 600 ? 'baixa' : 'alta';
 }
 
-export async function criarCena(canvas, { fonte, aoProgresso = () => {} }) {
+export async function criarCena(canvas, { fonte, nome, idade, aoProgresso = () => {} }) {
   const qualidade = detectarQualidade();
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -64,21 +53,29 @@ export async function criarCena(canvas, { fonte, aoProgresso = () => {} }) {
   pmrem.dispose();
 
   const sol = new THREE.DirectionalLight('#fff0d4', Number(ajuste.get('sol') || 4.4));
-  const centroSombra = new THREE.Vector3(9, 0, -6);
-  sol.position.copy(ceu.sol).multiplyScalar(140).add(centroSombra);
-  sol.target.position.copy(centroSombra);
+  // A área de sombra acompanha a parada atual (as letras ficam longe do quiosque)
+  function focarSombra(ponto) {
+    sol.target.position.copy(ponto);
+    sol.position.copy(ceu.sol).multiplyScalar(140).add(ponto);
+  }
+  focarSombra(new THREE.Vector3(0, 0, 40));
   sol.castShadow = true;
   sol.shadow.mapSize.setScalar(qualidade === 'alta' ? 2048 : 1024);
   const c = sol.shadow.camera;
-  c.left = -30;
-  c.right = 30;
-  c.top = 30;
-  c.bottom = -30;
+  c.left = -26;
+  c.right = 26;
+  c.top = 26;
+  c.bottom = -26;
   c.near = 40;
   c.far = 260;
   sol.shadow.bias = -0.0004;
   sol.shadow.normalBias = 0.03;
   scene.add(sol, sol.target);
+  // Luz de preenchimento vinda da terra (lado da câmera na vista do mar): o sol do meio-dia
+  // fica atrás das letras e deixaria a frente delas na sombra.
+  const preenchimento = new THREE.DirectionalLight('#fff1dc', Number(ajuste.get('fill') || 3.2));
+  preenchimento.position.set(60, 22, 18);
+  scene.add(preenchimento);
 
   const mar = criarMar({ qualidade, sol: ceu.sol, normais, fog: true });
   const areia = criarAreia({ qualidade });
@@ -87,17 +84,16 @@ export async function criarCena(canvas, { fonte, aoProgresso = () => {} }) {
   const coqueiros = criarCoqueiros();
   const cenario = criarCenario({ qualidade });
   const gaivotas = criarGaivotas();
-  const nuvens = criarNuvens({ quantidade: qualidade === 'alta' ? 46 : 30 });
-  scene.add(mar.mesh, areia.mesh, quiosque.grupo, churrasqueira.grupo, coqueiros.grupo, cenario.grupo, gaivotas.grupo, nuvens.grupo);
+  const letras = await criarLetras({ nome, idade });
+  scene.add(mar.mesh, areia.mesh, quiosque.grupo, churrasqueira.grupo, coqueiros.grupo, cenario.grupo, gaivotas.grupo, letras.grupo);
 
-  const animaveis = [ceu, mar, areia, quiosque, churrasqueira, coqueiros, gaivotas];
+  const animaveis = [ceu, mar, areia, quiosque, churrasqueira, coqueiros, gaivotas, letras];
 
-  // Câmera controlada por um "rig": a intro mexe no rig, o parallax soma um deslocamento.
+  // Câmera controlada por um "rig": o tour mexe no rig, o parallax soma um deslocamento
+  // e o tremor (impacto do "19") soma um ruído curto.
   const rig = { pos: new THREE.Vector3(), alvo: new THREE.Vector3(), rolagem: 0 };
-  const final = poseFinal(innerWidth / innerHeight);
-  rig.pos.copy(final.pos);
-  rig.alvo.copy(final.alvo);
   let deslocamento = { x: 0, y: 0 };
+  const tremor = { forca: 0 };
   const direita = new THREE.Vector3();
   const frente = new THREE.Vector3();
   const cima = new THREE.Vector3(0, 1, 0);
@@ -106,6 +102,10 @@ export async function criarCena(canvas, { fonte, aoProgresso = () => {} }) {
     frente.subVectors(rig.alvo, rig.pos).normalize();
     direita.crossVectors(frente, cima).normalize();
     camera.position.copy(rig.pos).addScaledVector(direita, deslocamento.x * 0.9).addScaledVector(cima, -deslocamento.y * 0.35);
+    if (tremor.forca > 0.001) {
+      camera.position.x += (Math.random() - 0.5) * tremor.forca;
+      camera.position.y += (Math.random() - 0.5) * tremor.forca;
+    }
     camera.up.set(0, 1, 0);
     camera.lookAt(rig.alvo);
     if (rig.rolagem) camera.rotateZ(rig.rolagem);
@@ -117,6 +117,7 @@ export async function criarCena(canvas, { fonte, aoProgresso = () => {} }) {
     renderer.setSize(largura, altura, false);
     camera.aspect = largura / altura;
     churrasqueira.setAlturaTela(altura * renderer.getPixelRatio());
+    letras.poeira.setAlturaTela(altura * renderer.getPixelRatio());
     camera.updateProjectionMatrix();
   }
   redimensionar();
@@ -126,7 +127,9 @@ export async function criarCena(canvas, { fonte, aoProgresso = () => {} }) {
   function quadro(agora) {
     relogio.update(agora);
     const t = relogio.getElapsed();
-    for (const a of animaveis) a.update(t);
+    const dt = Math.min(0.1, relogio.getDelta());
+    for (const a of animaveis) a.update(t, dt);
+    tremor.forca *= Math.exp(-dt * 7);
     if (aoQuadro) aoQuadro(t);
     aplicarCamera();
     renderer.render(scene, camera);
@@ -138,8 +141,12 @@ export async function criarCena(canvas, { fonte, aoProgresso = () => {} }) {
     scene,
     camera,
     rig,
-    nuvens,
-    poseFinal: () => poseFinal(camera.aspect),
+    letras,
+    pontos: quiosque.pontos,
+    focarSombra,
+    tremer(forca) {
+      tremor.forca = Math.max(tremor.forca, forca);
+    },
     definirFov(fov) {
       camera.fov = fov;
       camera.updateProjectionMatrix();

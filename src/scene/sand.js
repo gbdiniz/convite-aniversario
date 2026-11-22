@@ -22,7 +22,7 @@ export function criarAreia({ qualidade }) {
     uTempo: { value: 0 },
     uAreiaA: { value: new THREE.Color('#f3dcae') },
     uAreiaB: { value: new THREE.Color('#e4c592') },
-    uAguaRasa: { value: new THREE.Color('#7fd6cc') },
+    uAguaRasa: { value: new THREE.Color('#9eeee2') },
   };
 
   const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.96, metalness: 0 });
@@ -54,9 +54,9 @@ export function criarAreia({ qualidade }) {
         areia *= 0.93 + 0.1 * grao;
         float alcance = alcanceOnda(vMundo.z, uTempo);
         float molhada = 1.0 - smoothstep(alcance, alcance + 4.0, dMar);
-        areia = mix(areia, areia * vec3(0.6, 0.58, 0.55), molhada * 0.85);
+        areia = mix(areia, areia * vec3(0.6, 0.57, 0.53), molhada * 0.85);
         float lamina = 1.0 - smoothstep(alcance - 0.35, alcance, dMar);
-        areia = mix(areia, uAguaRasa, lamina * 0.5);
+        areia = mix(areia, uAguaRasa, lamina * 0.42);
         float borda = 1.0 - smoothstep(0.0, 0.5, abs(dMar - alcance + 0.18));
         float renda = smoothstep(0.35, 0.7, ruido(vMundo.xz * vec2(1.6, 0.9) + uTempo * 0.25));
         areia = mix(areia, vec3(1.0), borda * renda * 0.92);

@@ -10,8 +10,13 @@ import { criarSom } from './ui/audio.js';
 import { criarParallax } from './scene/parallax.js';
 
 const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
 const params = new URLSearchParams(location.search);
-const CHAVE_VISTO = 'convite-gabriel19-visto';
+const PARADAS = ['inicio', 'quando', 'onde', 'comes', 'confirmar'];
+
+// Capturas automáticas rodam a poucos fps: sem isso o GSAP "segura" o tempo e as animações não terminam
+if (params.has('semlag')) gsap.ticker.lagSmoothing(0);
+if (params.has('lento')) gsap.globalTimeline.timeScale(0.2); // câmera lenta para revisar a coreografia
 
 // ---------- Textos vindos do config ----------
 function preencherTextos(convidado) {
@@ -27,17 +32,15 @@ function preencherTextos(convidado) {
     prazoTexto: rsvp.prazoTexto,
     maxAcompanhantes: String(rsvp.maxAcompanhantes),
   };
-  document.querySelectorAll('[data-texto]').forEach((el) => {
+  $$('[data-texto]').forEach((el) => {
     el.textContent = textos[el.dataset.texto] ?? '';
   });
-  $('#titulo-nome').textContent = a.nome;
-  $('#titulo-idade').textContent = String(a.idade);
+  $('#titulo-sr').textContent = `${a.nome}, ${a.idade} anos. `;
   $('#chamada').textContent = `Bora comemorar meus ${a.idade} na praia!`;
   $('[data-link="google-agenda"]').href = linkGoogleAgenda(config);
   $('[data-link="maps"]').href = local.mapsUrl;
   $('[data-link="waze"]').href = local.wazeUrl;
   if (config.estacionamento) $('#card-estacionamento').dataset.ativo = '';
-
   $('#saudacao').textContent = convidado ? `${convidado.primeiro}, esse convite é seu!` : 'Esse convite é seu!';
   $('#portal-texto').textContent = convidado ? `${convidado.primeiro}, chegou um convite pra você` : 'Chegou um convite pra você';
 }
@@ -51,19 +54,9 @@ function webglDisponivel() {
   }
 }
 
-const lerVisto = () => {
-  try {
-    return localStorage.getItem(CHAVE_VISTO) === '1';
-  } catch {
-    return false;
-  }
-};
-const marcarVisto = () => {
-  try {
-    localStorage.setItem(CHAVE_VISTO, '1');
-  } catch {
-    /* sem armazenamento */
-  }
+const paradaDoHash = () => {
+  const h = location.hash.replace('#', '');
+  return PARADAS.includes(h) ? h : 'inicio';
 };
 
 async function iniciar() {
@@ -79,31 +72,37 @@ async function iniciar() {
   const abrir = $('#abrir');
   const progresso = (p) => gsap.to(barra, { width: `${Math.round(p * 100)}%`, duration: 0.4, ease: 'power2.out' });
 
+  let menuPronto = false; // o menu só funciona depois que as letras pousam
+  let cardVisivel = null;
+
+  // ---------- Cena 3D (ou imagem de reserva) ----------
   progresso(0.15);
-  const modIntro = await import('./intro.js');
   let cena = null;
+  let tour = null;
   try {
     if (!webglDisponivel() || params.has('sem3d')) throw new Error('WebGL indisponível');
     await document.fonts.load('800 64px "Bricolage Grotesque Variable"');
-    const { criarCena } = await import('./scene/index.js');
+    const [{ criarCena }, { criarTour }] = await Promise.all([import('./scene/index.js'), import('./tour.js')]);
     progresso(0.4);
     cena = await criarCena(canvas, {
       fonte: '"Bricolage Grotesque Variable", sans-serif',
+      nome: config.aniversariante.nome,
+      idade: config.aniversariante.idade,
       aoProgresso: (p) => progresso(0.4 + p * 0.4),
     });
-    modIntro.posicionarInicio(cena);
+    tour = criarTour({ cena, reduzido, aoChegar: chegou });
+    tour.irPara('inicio', { instantaneo: true });
     await cena.renderer.compileAsync(cena.scene, cena.camera);
     cena.iniciar();
   } catch (erro) {
     console.warn('[cena] seguindo sem 3D:', erro);
     cena = null;
+    tour = null;
     canvas.remove();
     $('#poster').dataset.ativo = '';
   }
   progresso(1);
 
-  let intro = null;
-  let terminou = false;
   let ultimo = performance.now();
   cena?.aoQuadro(() => {
     const agora = performance.now();
@@ -112,45 +111,91 @@ async function iniciar() {
     cena.definirDeslocamento(parallax.passo(dt));
   });
 
-  function irParaPoseFinal() {
-    if (!cena) return;
-    const final = cena.poseFinal();
-    cena.rig.pos.copy(final.pos);
-    cena.rig.alvo.copy(final.alvo);
-    cena.rig.rolagem = 0;
-    cena.definirFov(final.fov);
-    cena.nuvens.opacidade(0);
+  // ---------- Cards e menu ----------
+
+  function marcarMenu(nome) {
+    $$('[data-parada]').forEach((a) => {
+      if (a.dataset.parada === nome) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
   }
 
-  function terminar() {
-    terminou = true;
-    irParaPoseFinal();
-    document.body.classList.remove('overflow-hidden');
-    $('#convite').inert = false;
-    parallax.ligar(true);
-    const pular = $('#pular');
-    if (getComputedStyle(pular).visibility === 'visible') gsap.to(pular, { autoAlpha: 0, duration: 0.3 });
-    gsap.to('#som', { autoAlpha: 1, duration: 0.5 });
+  function esconderCard() {
+    if (!cardVisivel) return;
+    const card = cardVisivel;
+    cardVisivel = null;
+    gsap.to(card, { autoAlpha: 0, y: 24, duration: 0.25, ease: 'power2.in', onComplete: () => (card.hidden = true) });
   }
+
+  function mostrarCard(nome) {
+    const card = $(`[data-card="${nome}"]`);
+    if (!card) return;
+    gsap.killTweensOf(card);
+    card.hidden = false;
+    cardVisivel = card;
+    card.scrollTop = 0;
+    gsap.fromTo(card, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out' });
+    card.focus({ preventScroll: true });
+  }
+
+  function mostrarSaudacao(visivel) {
+    gsap.to('#saudacao-bloco', { autoAlpha: visivel ? 1 : 0, y: visivel ? 0 : -10, duration: visivel ? 0.6 : 0.25, ease: 'power2.out' });
+  }
+
+  // Chegou na parada (fim do voo da câmera)
+  function chegou(nome) {
+    if (!menuPronto) return;
+    if (nome === 'inicio') mostrarSaudacao(true);
+    else mostrarCard(nome);
+  }
+
+  function navegar(nome) {
+    if (!menuPronto) return;
+    marcarMenu(nome);
+    esconderCard();
+    if (nome !== 'inicio') mostrarSaudacao(false);
+    if (tour) tour.irPara(nome);
+    else chegou(nome); // sem 3D: só troca o card
+  }
+
+  addEventListener('hashchange', () => navegar(paradaDoHash()));
 
   addEventListener('resize', () => {
     if (!cena) return;
     cena.redimensionar();
-    if (terminou) irParaPoseFinal();
-    else intro?.aoRedimensionar();
+    tour.reenquadrar();
   });
+
+  // Letras pousadas: aparece a saudação e o menu; se o link já trouxe uma parada (#confirmar), vai até ela
+  function liberarMenu() {
+    menuPronto = true;
+    parallax.ligar(true);
+    gsap.to('#som', { autoAlpha: 1, duration: 0.5 });
+    gsap.fromTo('#menu', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 });
+    gsap.from('#menu li', { y: 16, autoAlpha: 0, duration: 0.5, ease: 'power3.out', stagger: 0.06 });
+    const destino = paradaDoHash();
+    marcarMenu(destino);
+    if (destino === 'inicio') mostrarSaudacao(true);
+    else gsap.delayedCall(0.6, () => navegar(destino));
+  }
 
   function abrirConvite() {
     parallax.pedirPermissao(); // precisa acontecer dentro do toque (iOS)
-    const curta = lerVisto();
-    marcarVisto();
-    intro = modIntro.criarIntro({ cena, curta, reduzido, aoTerminar: terminar });
-    gsap.to('#portal', { autoAlpha: 0, y: -12, duration: 0.6, ease: 'power2.in', onComplete: () => $('#portal').remove() });
-    if (!reduzido && cena) gsap.to('#pular', { autoAlpha: 1, duration: 0.4, delay: 0.8 });
-    intro.tl.play();
+    gsap.to('#portal', { autoAlpha: 0, y: -12, duration: 0.5, ease: 'power2.in', onComplete: () => $('#portal').remove() });
+    if (!cena || reduzido) {
+      cena?.letras.pousar();
+      gsap.delayedCall(0.4, liberarMenu);
+      return;
+    }
+    const queda = cena.letras.queda({
+      aoImpacto: (peso) => {
+        if (peso > 1) cena.tremer(0.12);
+      },
+    });
+    queda.eventCallback('onComplete', liberarMenu);
+    gsap.delayedCall(0.35, () => queda.play());
   }
 
-  $('#pular').addEventListener('click', () => intro?.tl.progress(1));
   $('#som').addEventListener('click', async () => {
     const ligado = await som.alternar();
     const botao = $('#som');
@@ -165,16 +210,15 @@ async function iniciar() {
   $('#abrir-texto').textContent = 'Abrir convite';
   gsap.to('[data-carregando]', { autoAlpha: 0, height: 0, marginTop: 0, duration: 0.4, delay: 0.3 });
 
-  // Atalhos para capturas e testes: ?pose=final pula portal e intro; ?sem-ui esconde a interface
-  if (params.get('pose') === 'final') {
+  // Atalhos para capturas e testes: ?direto pula o portal e a queda
+  if (params.has('direto')) {
     $('#portal').remove();
-    intro = modIntro.criarIntro({ cena, curta: true, reduzido: true, aoTerminar: terminar });
-    intro.tl.progress(1);
+    cena?.letras.pousar();
+    liberarMenu();
   }
   if (params.has('sem-ui')) {
-    for (const s of ['#convite', '#som', '#pular', '#portal']) $(s)?.remove();
+    for (const s of ['#menu', '#painel', '#som', '#saudacao-bloco', '#portal']) $(s)?.remove();
   }
 }
 
-document.body.classList.add('overflow-hidden');
 iniciar();

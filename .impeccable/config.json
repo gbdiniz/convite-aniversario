@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-22T15:44:09.558Z",
+        "reason": "agent judgment: the h2 tags are intentional text-sm eyebrow labels (Quando/Onde); the visual scale is h1 4.25-10rem, card headline 1.5rem, body 1rem (1.5x steps)"
+      }
+    ]
+  }
+}

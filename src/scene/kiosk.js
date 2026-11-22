@@ -180,6 +180,148 @@ function texturaTabuas() {
   );
 }
 
+// Giz: apaga pontinhos do que foi desenhado para parecer escrito à mão na lousa
+function efeitoGiz(ctx, w, h, aleatorio) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 2600; i++) {
+    ctx.fillStyle = `rgba(0,0,0,${0.25 + aleatorio() * 0.5})`;
+    ctx.fillRect(aleatorio() * w, aleatorio() * h, 1 + aleatorio() * 2, 1 + aleatorio() * 2);
+  }
+  ctx.restore();
+}
+
+function texturaLousa(fonte) {
+  const aleatorio = rng(61);
+  // camada de giz desenhada à parte e depois composta sobre o quadro
+  const giz = document.createElement('canvas');
+  giz.width = 512;
+  giz.height = 672;
+  const g = giz.getContext('2d');
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillStyle = '#f3f1ea';
+  g.font = `700 54px ${fonte}`;
+  g.fillText('DOMINGO', 256, 120);
+  g.fillStyle = CORES.amarelo;
+  g.font = `800 196px ${fonte}`;
+  g.fillText('6/12', 256, 280);
+  g.fillStyle = '#f3f1ea';
+  g.font = `700 46px ${fonte}`;
+  g.fillText('A PARTIR DAS 11H', 256, 430);
+  g.strokeStyle = '#f3f1ea';
+  g.lineWidth = 5;
+  g.beginPath();
+  for (let x = 96; x <= 416; x += 8) g.lineTo(x, 498 + Math.sin(x * 0.12) * 7);
+  g.stroke();
+  g.fillStyle = CORES.coral;
+  g.font = `700 42px ${fonte}`;
+  g.fillText('niver do Gabriel', 256, 575);
+  // solzinho no canto
+  g.strokeStyle = CORES.amarelo;
+  g.lineWidth = 6;
+  g.beginPath();
+  g.arc(440, 64, 24, 0, Math.PI * 2);
+  g.stroke();
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    g.beginPath();
+    g.moveTo(440 + Math.cos(a) * 34, 64 + Math.sin(a) * 34);
+    g.lineTo(440 + Math.cos(a) * 46, 64 + Math.sin(a) * 46);
+    g.stroke();
+  }
+  efeitoGiz(g, giz.width, giz.height, aleatorio);
+
+  return texturaCanvas(512, 672, (ctx, w, h) => {
+    ctx.fillStyle = '#7a5434';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#26332f';
+    ctx.fillRect(22, 22, w - 44, h - 44);
+    // manchas de giz apagado
+    for (let i = 0; i < 40; i++) {
+      ctx.fillStyle = `rgba(255,255,255,${0.015 + aleatorio() * 0.03})`;
+      ctx.beginPath();
+      ctx.ellipse(aleatorio() * w, aleatorio() * h, 40 + aleatorio() * 90, 14 + aleatorio() * 30, aleatorio() * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.drawImage(giz, 0, 0);
+  });
+}
+
+function criarLousa(fonte) {
+  // Cavalete em "A": as duas tábuas se encontram no topo (dobradiça em y=1,35)
+  const g = new THREE.Group();
+  const madeira = mat(CORES.madeira);
+  const inclinacao = 0.2;
+  const meia = 0.69;
+  const frente = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.38, 0.05), [
+    madeira, madeira, madeira, madeira,
+    new THREE.MeshStandardMaterial({ map: texturaLousa(fonte), roughness: 0.95 }),
+    madeira,
+  ]);
+  frente.position.set(0, 1.35 - meia * Math.cos(inclinacao), meia * Math.sin(inclinacao) + 0.03);
+  frente.rotation.x = -inclinacao;
+  const tras = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.38, 0.05), madeira);
+  tras.position.set(0, 1.35 - meia * Math.cos(inclinacao), -meia * Math.sin(inclinacao) - 0.03);
+  tras.rotation.x = inclinacao;
+  g.add(frente, tras);
+  return sombra(g);
+}
+
+function texturaAvisoBebidas(fonte) {
+  return texturaCanvas(512, 320, (ctx, w, h) => {
+    ctx.fillStyle = CORES.turquesa;
+    ctx.beginPath();
+    ctx.roundRect(0, 0, w, h, 36);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `800 92px ${fonte}`;
+    ctx.fillText('BEBIDAS', w / 2, 92);
+    ctx.font = `700 46px ${fonte}`;
+    ctx.fillText('só do quiosque', w / 2, 178);
+    ctx.fillStyle = '#0e3b43';
+    ctx.font = `600 34px ${fonte}`;
+    ctx.fillText('compra aqui e consome aqui', w / 2, 252);
+  });
+}
+
+function criarBebidas(fonte) {
+  const g = new THREE.Group();
+  // isopor
+  const isopor = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.38, 0.42), mat('#f4f6f7'));
+  isopor.position.set(-0.55, 0.19, 0.05);
+  const tampa = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.06, 0.44), mat('#2f6fd6'));
+  tampa.position.set(-0.55, 0.41, 0.05);
+  g.add(isopor, tampa);
+  // latinhas e copos
+  const coresLata = ['#d7263d', '#2f6fd6', '#f7b32b', '#1b998b', '#d7263d'];
+  coresLata.forEach((cor, i) => {
+    const lata = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.13, 12), new THREE.MeshStandardMaterial({ color: cor, roughness: 0.3, metalness: 0.6 }));
+    lata.position.set(0.05 + (i % 3) * 0.1, 0.065, 0.18 - Math.floor(i / 3) * 0.1);
+    g.add(lata);
+  });
+  for (let i = 0; i < 3; i++) {
+    const copo = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.045, 0.035, 0.14, 12, 1, true),
+      new THREE.MeshStandardMaterial({ color: '#dff3f6', roughness: 0.1, transparent: true, opacity: 0.45, side: THREE.DoubleSide }),
+    );
+    copo.position.set(0.42 + i * 0.11, 0.07, 0.12);
+    g.add(copo);
+  }
+  // aviso em pé
+  const aviso = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.5, 0.03), [
+    mat(CORES.turquesa), mat(CORES.turquesa), mat(CORES.turquesa), mat(CORES.turquesa),
+    new THREE.MeshStandardMaterial({ map: texturaAvisoBebidas(fonte), roughness: 0.5 }),
+    mat(CORES.turquesa),
+  ]);
+  aviso.position.set(0.2, 0.36, -0.12);
+  aviso.rotation.x = -0.1;
+  g.add(aviso);
+  return sombra(g);
+}
+
 // Curva de corda com barriga (para as bandeirinhas)
 function corda(a, b, barriga, n = 24) {
   const pts = [];
@@ -406,9 +548,34 @@ export function criarQuiosque({ fonte }) {
   // Onde a churrasqueira fica (perto do quiosque, no canto do deck)
   const posChurrasqueira = sobreDeck(largura / 2 - 1.3, -profundidade / 2 + 1.1);
 
+  // ---------- Lousa com a data (parada "Quando") ----------
+  const lousaPos = new THREE.Vector3(3.6, 0, 1.8);
+  lousaPos.y = alturaAreia(lousaPos.x, lousaPos.z);
+  const lousa = criarLousa(fonte);
+  lousa.position.copy(lousaPos);
+  lousa.rotation.y = Math.atan2(-3 - lousaPos.x, 9 - lousaPos.z);
+  grupo.add(lousa);
+
+  // ---------- Bebidas no balcão (parada "Comes & bebes") ----------
+  const angBalcao = Math.PI * 0.9;
+  const bebidasPos = K.clone().add(new THREE.Vector3(Math.cos(angBalcao) * 3.05, 1.25, Math.sin(angBalcao) * 3.05));
+  const bebidas = criarBebidas(fonte);
+  bebidas.position.copy(bebidasPos);
+  bebidas.rotation.y = Math.atan2(5.5 - bebidasPos.x, -10.5 - bebidasPos.z); // virado para a câmera da parada
+  grupo.add(bebidas);
+
   return {
     grupo,
     posChurrasqueira,
+    pontos: {
+      quiosque: K.clone(),
+      placa: K.clone().add(placa.position),
+      deck: D.clone(),
+      mesa: mesaPrincipal.clone(),
+      churrasqueira: posChurrasqueira.clone(),
+      lousa: lousaPos.clone(),
+      bebidas: bebidasPos.clone(),
+    },
     update(t) {
       for (const f of animaveis) f(t);
     },
