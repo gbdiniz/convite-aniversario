@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-oceano: #0e3b43;
+  --color-oceano-claro: #2a5e66;
+  --color-turquesa: #19b5ad;
+  --color-turquesa-escuro: #0f8580;
+  --color-coral: #ff6b4a;
+  --color-coral-escuro: #e2502f;
+  --color-areia: #f6e7c8;
+  --color-sol: #ffc93c;
+  --color-espuma: #fbf7ee;
+}
+
+/*
+  Vidro dos cards: a mesma combinação (fundo translúcido, desfoque, borda clara e sombra)
+  se repete em todos os cards e no portal. Um utilitário próprio evita repetir 6 classes
+  arbitrárias em cada elemento.
+*/
+@utility vidro {
+  background: linear-gradient(155deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.5));
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    0 18px 40px -18px rgb(14 59 67 / 0.45);
+}
+
+/*
+  Sombra do título sobre o céu. É drop-shadow no contêiner (não text-shadow nas letras)
+  porque a máscara do SplitText recorta a sombra de cada letra e deixa caixas visíveis.
+  Duas camadas de drop-shadow não cabem num utilitário do Tailwind sem ficar ilegível.
+*/
+@utility sombra-ceu {
+  filter: drop-shadow(0 2px 12px rgb(8 52 74 / 0.35)) drop-shadow(0 1px 1px rgb(8 52 74 / 0.3));
+}
+
+/* Remove as setas do input numérico do navegador (pseudo-elementos fora do alcance do Tailwind) */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}

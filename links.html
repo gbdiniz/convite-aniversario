@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Gerador de links do convite</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/links-page.js"></script>
+  </head>
+  <body class="min-h-svh bg-areia font-sans text-oceano antialiased">
+    <main class="mx-auto max-w-2xl px-5 py-10">
+      <p class="font-display text-sm font-semibold tracking-[0.18em] text-turquesa-escuro uppercase">Só pra você</p>
+      <h1 class="mt-1 font-display text-4xl font-extrabold">Links personalizados</h1>
+      <p class="mt-2 text-oceano-claro">Um nome por linha. Cada pessoa recebe um link que abre o convite com o nome dela e já preenche a confirmação.</p>
+
+      <label for="nomes" class="mt-6 block text-sm font-semibold">Convidados</label>
+      <textarea id="nomes" rows="7" placeholder="João Silva&#10;Maria&#10;Pedro Henrique"
+        class="mt-1 block w-full rounded-2xl border-0 bg-white px-4 py-3 text-base ring-1 ring-oceano/15 focus:ring-3 focus:ring-turquesa focus:outline-none"></textarea>
+
+      <label for="mensagem" class="mt-4 block text-sm font-semibold">Mensagem do WhatsApp <span class="font-normal text-oceano-claro">({nome} e {link} são trocados)</span></label>
+      <textarea id="mensagem" rows="3"
+        class="mt-1 block w-full rounded-2xl border-0 bg-white px-4 py-3 text-base ring-1 ring-oceano/15 focus:ring-3 focus:ring-turquesa focus:outline-none"></textarea>
+
+      <label for="base" class="mt-4 block text-sm font-semibold">Endereço do convite</label>
+      <input id="base" type="url"
+        class="mt-1 block min-h-12 w-full rounded-2xl border-0 bg-white px-4 text-base ring-1 ring-oceano/15 focus:ring-3 focus:ring-turquesa focus:outline-none" />
+
+      <ul id="lista" class="mt-8 space-y-3" aria-live="polite"></ul>
+    </main>
+  </body>
+</html>
