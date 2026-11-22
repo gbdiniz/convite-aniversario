@@ -79,8 +79,8 @@ export async function criarCena(canvas, { fonte, nome, idade, aoProgresso = () =
 
   const mar = criarMar({ qualidade, sol: ceu.sol, normais, fog: true });
   const areia = criarAreia({ qualidade });
-  const quiosque = criarQuiosque({ fonte });
-  const churrasqueira = criarChurrasqueira({ posicao: quiosque.posChurrasqueira, qualidade });
+  const quiosque = await criarQuiosque({ fonte, gerente });
+  const churrasqueira = criarChurrasqueira({ ancora: quiosque.ancoraChurrasqueira, materialBrasa: quiosque.materialBrasa, qualidade });
   const coqueiros = criarCoqueiros();
   const cenario = criarCenario({ qualidade });
   const gaivotas = criarGaivotas();

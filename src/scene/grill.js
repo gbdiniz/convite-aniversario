@@ -1,59 +1,19 @@
 import * as THREE from 'three';
 import { rng } from './util.js';
 
-// Churrasqueira com brasa piscando, espetos e fumaça subindo com o vento do mar.
-export function criarChurrasqueira({ posicao, qualidade }) {
+// Efeitos da churrasqueira do modelo (blender/quiosque.py): fumaça subindo com o vento do mar,
+// luz quente e brasa piscando. A geometria vem do GLB; aqui só o que se mexe.
+export function criarChurrasqueira({ ancora, materialBrasa, qualidade }) {
   const grupo = new THREE.Group();
-  grupo.position.copy(posicao);
-  grupo.rotation.y = 0.5;
-
-  const metal = new THREE.MeshStandardMaterial({ color: '#2f3337', roughness: 0.55, metalness: 0.6, flatShading: true });
-  const caixa = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.32, 0.55), metal);
-  caixa.position.y = 0.92;
-  grupo.add(caixa);
-  for (const [x, z] of [[-0.62, -0.22], [0.62, -0.22], [-0.62, 0.22], [0.62, 0.22]]) {
-    const perna = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.78, 0.05), metal);
-    perna.position.set(x, 0.39, z);
-    grupo.add(perna);
-  }
-
-  // Brasa: instâncias pequenas com emissivo pulsando
+  ancora.getWorldPosition(grupo.position);
+  grupo.quaternion.copy(ancora.getWorldQuaternion(new THREE.Quaternion()));
   const aleatorio = rng(11);
-  const brasaMat = new THREE.MeshStandardMaterial({ color: '#3a1208', emissive: '#ff5a1a', emissiveIntensity: 2.5, roughness: 1 });
-  const brasas = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.07, 0), brasaMat, 46);
-  const m4 = new THREE.Matrix4();
-  for (let i = 0; i < 46; i++) {
-    m4.makeRotationFromEuler(new THREE.Euler(aleatorio() * 3, aleatorio() * 3, 0));
-    m4.setPosition((aleatorio() - 0.5) * 1.25, 1.09 + aleatorio() * 0.03, (aleatorio() - 0.5) * 0.42);
-    brasas.setMatrixAt(i, m4);
-  }
-  grupo.add(brasas);
-
-  // Grelha e espetos com carne
-  const grelhaMat = new THREE.MeshStandardMaterial({ color: '#777', metalness: 0.8, roughness: 0.4 });
-  for (let i = 0; i < 4; i++) {
-    const espeto = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.75, 4), grelhaMat);
-    espeto.rotation.x = Math.PI / 2;
-    espeto.position.set(-0.48 + i * 0.32, 1.17, 0);
-    grupo.add(espeto);
-    for (let k = 0; k < 3; k++) {
-      const carne = new THREE.Mesh(
-        new THREE.BoxGeometry(0.13, 0.1, 0.13),
-        new THREE.MeshStandardMaterial({ color: k === 1 ? '#8a3b22' : '#6e2c18', roughness: 0.7, flatShading: true }),
-      );
-      carne.position.set(-0.48 + i * 0.32, 1.17, -0.18 + k * 0.18);
-      carne.rotation.y = aleatorio();
-      carne.castShadow = true;
-      grupo.add(carne);
-    }
-  }
-  caixa.castShadow = true;
 
   // Luz quente da brasa (só no desktop)
   let luz = null;
   if (qualidade === 'alta') {
     luz = new THREE.PointLight('#ff7a2e', 3, 4, 2);
-    luz.position.set(0, 1.4, 0);
+    luz.position.set(0, 1.25, 0);
     grupo.add(luz);
   }
 
@@ -116,8 +76,7 @@ export function criarChurrasqueira({ posicao, qualidade }) {
     },
     update(t) {
       fumacaMat.uniforms.uTempo.value = t;
-      const pulso = 2.2 + Math.sin(t * 7.0) * 0.35 + Math.sin(t * 13.3) * 0.25;
-      brasaMat.emissiveIntensity = pulso;
+      if (materialBrasa) materialBrasa.emissiveIntensity = 2.6 + Math.sin(t * 7.0) * 0.45 + Math.sin(t * 13.3) * 0.3;
       if (luz) luz.intensity = 2.5 + Math.sin(t * 9.0) * 0.6;
     },
   };

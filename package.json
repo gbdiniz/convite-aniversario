@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "modelos": "blender -b --factory-startup -P blender/quiosque.py -- public/models/quiosque.glb"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
