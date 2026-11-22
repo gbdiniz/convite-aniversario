@@ -22,6 +22,8 @@ export function criarMar({ qualidade, sol, normais, fog }) {
   });
   water.rotation.x = -Math.PI / 2;
   water.position.y = 0;
+  water.material.transparent = true; // a beira deixa ver a areia submersa
+  water.renderOrder = 1;
 
   const u = water.material.uniforms;
   u.size.value = 1.6;
@@ -49,16 +51,20 @@ export function criarMar({ qualidade, sol, normais, fog }) {
         vec3 corRasa = uRaso * uLuz * (0.55 + 0.45 * theta);
         outgoingLight = mix(outgoingLight, corRasa, raso * 0.9 * (1.0 - reflectance * 0.5));
 
-        float fase = dMar * 0.32 - time * 1.1 + sin(worldPosition.z * 0.05) * 0.6;
-        float crista = smoothstep(0.9, 1.0, sin(fase));
-        float quebra = smoothstep(0.3, 0.75, ruido(worldPosition.xz * vec2(0.45, 0.22) + time * 0.15));
-        float zona = smoothstep(-40.0, -12.0, dMar);
-        float espuma = crista * quebra * zona;
-        float beira = smoothstep(-6.0, -0.3, dMar);
-        float renda = smoothstep(0.4, 0.8, ruido(worldPosition.xz * vec2(1.1, 0.6) - time * 0.3));
-        espuma = max(espuma, beira * renda * 0.9) * (1.0 - step(0.5, dMar));
-        outgoingLight = mix(outgoingLight, uEspuma * uLuz * 1.25, espuma * 0.9);
-        gl_FragColor = vec4( outgoingLight, alpha );`,
+        // espuma branca espalhada logo depois que a onda quebra (mesmo ciclo das ondas 3D)
+        float s = cicloOnda(worldPosition.z, time);
+        float depois = smoothstep(0.08, 0.2, s) * (1.0 - smoothstep(0.42, 0.6, s));
+        float beira = smoothstep(-7.0, -0.6, dMar);
+        float renda = smoothstep(0.42, 0.8, ruido(worldPosition.xz * vec2(1.1, 0.6) - time * 0.3));
+        float fundoEspuma = smoothstep(0.55, 0.85, ruido(worldPosition.xz * vec2(0.35, 0.18) + time * 0.05)) * smoothstep(-30.0, -10.0, dMar) * 0.35;
+        float espuma = max(beira * renda * (0.35 + 0.65 * depois), fundoEspuma * renda) * (1.0 - step(0.5, dMar));
+        outgoingLight = mix(outgoingLight, uEspuma * uLuz * 1.2, espuma * 0.85);
+
+        // perto da praia a água fica transparente (vê-se a areia e as cáusticas),
+        // menos onde o reflexo é forte, como na água de verdade
+        float transparencia = smoothstep(-9.0, -0.6, dMar) * (1.0 - espuma);
+        float alfaMar = mix(1.0, 0.22, transparencia * (1.0 - reflectance * 0.65));
+        gl_FragColor = vec4( outgoingLight, alpha * alfaMar );`,
       );
   };
 

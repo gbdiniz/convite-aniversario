@@ -9,6 +9,10 @@ import { criarCenario, CAMADA_ORLA } from './props.js';
 import { carregarGlb } from './modelos.js';
 import { criarGaivotas } from './birds.js';
 import { criarLetras } from './letters.js';
+import { criarOndas } from './ondas.js';
+import { criarLamina } from './lamina.js';
+import { criarDetalhes } from './detalhes.js';
+import { criarVidaMarinha } from './vidaMarinha.js';
 
 export function detectarQualidade() {
   const forcada = new URLSearchParams(location.search).get('qualidade');
@@ -36,11 +40,12 @@ export async function criarCena(canvas, { fonte, nome, idade, aoProgresso = () =
   scene.fog = new THREE.Fog('#d4e6ef', 260, 4200);
   const camera = new THREE.PerspectiveCamera(46, 1, 0.5, 20000);
 
-  // Carregamento (só a textura de normais da água é arquivo; o resto é gerado em código)
+  // Carregamento: normais da água e relevo da areia (texturas) e os modelos GLB
   const gerente = new THREE.LoadingManager();
   gerente.onProgress = (_url, carregados, total) => aoProgresso(carregados / total);
   const normais = await new THREE.TextureLoader(gerente).loadAsync('/textures/waternormals.jpg');
   normais.wrapS = normais.wrapT = THREE.RepeatWrapping;
+  const relevoAreia = await new THREE.TextureLoader(gerente).loadAsync('/textures/areia_normal.jpg');
 
   // Céu e luz ambiente vinda do próprio céu
   const ceu = criarCeu();
@@ -79,7 +84,9 @@ export async function criarCena(canvas, { fonte, nome, idade, aoProgresso = () =
   scene.add(preenchimento);
 
   const mar = criarMar({ qualidade, sol: ceu.sol, normais, fog: true });
-  const areia = criarAreia({ qualidade });
+  const areia = criarAreia({ qualidade, relevo: relevoAreia });
+  const ondas = criarOndas({ qualidade, sol: ceu.sol });
+  const lamina = criarLamina({ qualidade, sol: ceu.sol });
   const quiosque = await criarQuiosque({ fonte, gerente });
   const churrasqueira = criarChurrasqueira({ ancora: quiosque.ancoraChurrasqueira, materialBrasa: quiosque.materialBrasa, qualidade });
   const modelosPraia = await carregarGlb('/models/praia.glb', gerente);
@@ -90,9 +97,15 @@ export async function criarCena(canvas, { fonte, nome, idade, aoProgresso = () =
   sol.shadow.camera.layers.enable(CAMADA_ORLA);
   const gaivotas = criarGaivotas();
   const letras = await criarLetras({ nome, idade });
-  scene.add(mar.mesh, areia.mesh, quiosque.grupo, churrasqueira.grupo, coqueiros.grupo, cenario.grupo, gaivotas.grupo, letras.grupo);
+  const modelosMar = await carregarGlb('/models/mar.glb', gerente);
+  const detalhes = criarDetalhes({ modelos: modelosMar, palco: letras.palco, pontos: quiosque.pontos, qualidade });
+  const vidaMarinha = criarVidaMarinha({ modelos: modelosMar, palco: letras.palco });
+  scene.add(
+    mar.mesh, areia.mesh, ondas.mesh, lamina.mesh, quiosque.grupo, churrasqueira.grupo, coqueiros.grupo,
+    cenario.grupo, gaivotas.grupo, letras.grupo, detalhes.grupo, vidaMarinha.grupo,
+  );
 
-  const animaveis = [ceu, mar, areia, quiosque, churrasqueira, coqueiros, gaivotas, letras];
+  const animaveis = [ceu, mar, areia, ondas, lamina, quiosque, churrasqueira, coqueiros, gaivotas, letras, detalhes, vidaMarinha];
 
   // Câmera controlada por um "rig": o tour mexe no rig, o parallax soma um deslocamento
   // e o tremor (impacto do "19") soma um ruído curto.
@@ -123,6 +136,7 @@ export async function criarCena(canvas, { fonte, nome, idade, aoProgresso = () =
     camera.aspect = largura / altura;
     churrasqueira.setAlturaTela(altura * renderer.getPixelRatio());
     letras.poeira.setAlturaTela(altura * renderer.getPixelRatio());
+    vidaMarinha.setAlturaTela(altura * renderer.getPixelRatio());
     camera.updateProjectionMatrix();
   }
   redimensionar();

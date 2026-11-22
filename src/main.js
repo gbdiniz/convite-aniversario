@@ -216,6 +216,13 @@ async function iniciar() {
     cena?.letras.pousar();
     liberarMenu();
   }
+  // ?cam=x,y,z,ax,ay,az posiciona a câmera à mão (inspeção de detalhes da cena)
+  if (cena && params.get('cam')) {
+    const [x, y, z, ax, ay, az] = params.get('cam').split(',').map(Number);
+    cena.rig.pos.set(x, y, z);
+    cena.rig.alvo.set(ax, ay, az);
+    cena.focarSombra(cena.rig.alvo.clone().setY(0));
+  }
   if (params.has('sem-ui')) {
     for (const s of ['#menu', '#painel', '#som', '#creditos-botao', '#saudacao-bloco', '#portal']) $(s)?.remove();
   }
