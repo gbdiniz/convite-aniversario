@@ -99,7 +99,7 @@ export function montarRsvp({ convidado }) {
       input.setAttribute('aria-label', `Nome do acompanhante ${i + 1} (opcional)`);
       input.value = anteriores[i] || '';
       input.className =
-        'block min-h-11 w-full rounded-xl border border-tinta/20 bg-transparent px-4 text-base font-light text-tinta placeholder:text-tinta/40 focus:border-tinta focus:outline-2 focus:outline-offset-2 focus:outline-sienna';
+        'block min-h-11 w-full rounded-md border border-tinta/20 bg-transparent px-4 text-base font-light text-tinta placeholder:text-tinta/40 focus:border-tinta focus:outline-2 focus:outline-offset-2 focus:outline-sienna';
       nomes.append(input);
     }
   }

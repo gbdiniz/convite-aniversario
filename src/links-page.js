@@ -56,8 +56,8 @@ function botao(rotulo, primario) {
   b.type = 'button';
   b.textContent = rotulo;
   b.className = primario
-    ? 'inline-flex min-h-11 items-center rounded-xl bg-ferrugem px-4 text-sm font-medium text-papel transition-colors duration-300 hover:bg-tinta focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna'
-    : 'inline-flex min-h-11 items-center rounded-xl border border-tinta/25 px-4 text-sm font-medium transition-colors duration-300 hover:bg-tinta hover:text-papel focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna';
+    ? 'inline-flex min-h-11 items-center rounded-md bg-ferrugem px-4 text-sm font-medium text-papel transition-colors duration-300 hover:bg-tinta focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna'
+    : 'inline-flex min-h-11 items-center rounded-md border border-tinta/25 px-4 text-sm font-medium transition-colors duration-300 hover:bg-tinta hover:text-papel focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna';
   return b;
 }
 

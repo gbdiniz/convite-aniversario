@@ -47,8 +47,9 @@ export function montarParadas(cena) {
     quando: {
       foco: lousa,
       sombra: pontos.lousa,
-      lado: { pos: lousa.clone().addScaledVector(frenteLousa, 3.4).add(V(0, 0.45, 0)), tela: { x: 0.36, y: 0 }, fov: 46 },
-      baixo: { pos: lousa.clone().addScaledVector(frenteLousa, 5.6).add(V(0, 0.9, 0)), tela: { x: 0, y: 0.42 }, fov: 56 },
+      // a data está na lousa: ela é a protagonista (o card só tem os botões de agenda)
+      lado: { pos: lousa.clone().addScaledVector(frenteLousa, 2.9).add(V(0, 0.3, 0)), tela: { x: 0.3, y: 0.04 }, fov: 46 },
+      baixo: { pos: lousa.clone().addScaledVector(frenteLousa, 3.6).add(V(0, 0.35, 0)), tela: { x: 0, y: 0.2 }, fov: 56 },
     },
     onde: {
       foco: placa.clone().add(V(0, -1.6, 0)),
