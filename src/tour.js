@@ -41,7 +41,8 @@ export function montarParadas(cena) {
       sombra: V(c.x + 4, 0, c.z),
       // câmera baixa, rente à areia, um pouco de lado para ver as linhas giradas
       lado: { pos: V(c.x + 10, 1.45, c.z + 3.4), tela: { x: 0.16, y: 0.02 }, fov: 50 },
-      baixo: { pos: V(c.x + 22, 2.1, c.z + 1.2), tela: { x: 0.07, y: -0.02 }, fov: 57 },
+      // mesma direção da câmera do desktop (offset 10 : 3,4), só que mais longe para caber em pé
+      baixo: { pos: V(c.x + 14.7, 1.65, c.z + 5.0), tela: { x: 0.2, y: -0.02 }, fov: 66 },
     },
     quando: {
       foco: lousa,
