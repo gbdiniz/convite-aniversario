@@ -87,8 +87,7 @@ export function criarDetalhes({ modelos, palco, pontos, qualidade }) {
   const tipos = ['estrela_a', 'estrela_b', 'estrela_c', 'concha', 'mexilhao'];
   const pesos = [0.08, 0.08, 0.08, 0.34, 0.42];
   const lugares = [];
-  const perto = (x, z) =>
-    (Math.abs(x - palco.nomeX) < 0.7 && Math.abs(z - palco.z) < 4.2) || (Math.abs(x - palco.idadeX) < 0.8 && Math.abs(z - palco.z) < 2.6);
+  const perto = (x, z) => palco.ocupado(x, z);
   // em volta das letras
   for (let i = 0; lugares.length < 16 && i < 200; i++) {
     const x = praiaPalco + 1 + aleatorio() * 6;

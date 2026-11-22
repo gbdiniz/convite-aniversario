@@ -39,8 +39,9 @@ export function montarParadas(cena) {
     inicio: {
       foco: c,
       sombra: V(c.x + 4, 0, c.z),
-      lado: { pos: V(c.x + 11.5, 5.2, c.z + 0.6), tela: { x: 0.18, y: -0.12 }, fov: 48 },
-      baixo: { pos: V(c.x + 18.5, 7.4, c.z), tela: { x: 0, y: -0.06 }, fov: 50 },
+      // câmera baixa, rente à areia, um pouco de lado para ver as linhas giradas
+      lado: { pos: V(c.x + 10, 1.45, c.z + 3.4), tela: { x: 0.16, y: 0.02 }, fov: 50 },
+      baixo: { pos: V(c.x + 22, 2.1, c.z + 1.2), tela: { x: 0.07, y: -0.02 }, fov: 57 },
     },
     quando: {
       foco: lousa,

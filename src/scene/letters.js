@@ -12,9 +12,14 @@ export function palco() {
   const praia = linhaMar(PALCO_Z);
   return {
     nomeX: praia + 2.5, // areia molhada: a onda chega até aqui
-    idadeX: praia - 0.9, // já na água rasa, atrás do nome
+    idadeX: praia - 1.2, // já na água rasa, atrás do nome
     z: PALCO_Z,
-    centro: new THREE.Vector3(praia + 1.1, 1.5, PALCO_Z),
+    // as linhas não ficam paralelas à tela: o nome gira com a ponta direita indo para o mar,
+    // o "19" gira para o outro lado e fica um pouco à direita (z negativo = direita da tela)
+    giroNome: 0.2,
+    giroIdade: -0.1,
+    idadeZ: -3.3, // atrás e à direita: lê-se "GABRIEL 19", com o 19 encostando no fim do nome
+    centro: new THREE.Vector3(praia + 1.0, 1.4, PALCO_Z - 1.6),
   };
 }
 
@@ -153,10 +158,11 @@ export async function criarLetras({ nome, idade }) {
   const letras = [];
 
   // Cada linha é montada num grupo girado para ficar de frente para +x
-  function montarLinha(texto, { tamanho, profundidade, espaco, x, material, peso }) {
+  const jitter = rng(7);
+  function montarLinha(texto, { tamanho, profundidade, espaco, x, z = 0, giro = 0, material, peso }) {
     const linha = new THREE.Group();
-    linha.rotation.y = Math.PI / 2;
-    linha.position.set(x, 0, p.z);
+    linha.rotation.y = Math.PI / 2 + giro;
+    linha.position.set(x, 0, p.z + z);
     grupo.add(linha);
     const { itens, largura } = geometriasLinha(fonte, texto, tamanho, profundidade, espaco);
     for (const [indice, it] of itens.entries()) {
@@ -168,6 +174,8 @@ export async function criarLetras({ nome, idade }) {
       const chao = alturaAreia(mundo.x, mundo.z) - tamanho * 0.03;
       mesh.position.set(it.x, chao, 0);
       mesh.userData.final = mesh.position.clone();
+      // cada letra pousa um tiquinho torta, como se tivesse caído de verdade
+      mesh.userData.rotFinal = new THREE.Euler((jitter() - 0.5) * 0.04, (jitter() - 0.5) * 0.12, (jitter() - 0.5) * 0.07);
       mesh.userData.peso = peso;
       mesh.userData.indice = indice;
       mesh.userData.tamanho = tamanho;
@@ -179,8 +187,16 @@ export async function criarLetras({ nome, idade }) {
   }
 
   // caixa alta, como o display do site
-  montarLinha(nome.toUpperCase(), { tamanho: 1.25, profundidade: 0.42, espaco: 0.03, x: p.nomeX, material: branco, peso: 1 });
-  montarLinha(String(idade), { tamanho: 3.9, profundidade: 0.8, espaco: 0.0, x: p.idadeX, material: coral, peso: 2.2 });
+  montarLinha(nome.toUpperCase(), { tamanho: 1.25, profundidade: 0.42, espaco: 0.03, x: p.nomeX, giro: p.giroNome, material: branco, peso: 1 });
+  montarLinha(String(idade), { tamanho: 3.9, profundidade: 0.8, espaco: 0.0, x: p.idadeX, z: p.idadeZ, giro: p.giroIdade, material: coral, peso: 2.2 });
+
+  // onde as letras ocupam a areia (para os detalhes espalhados não caírem em cima delas)
+  grupo.updateMatrixWorld(true);
+  const pegada = letras.map((m) => {
+    const w = m.getWorldPosition(new THREE.Vector3());
+    return { x: w.x, z: w.z, r: m.userData.tamanho * 0.5 };
+  });
+  p.ocupado = (x, z) => pegada.some((l) => Math.hypot(l.x - x, l.z - z) < l.r + 0.25);
 
   const mundo = new THREE.Vector3();
   function pontoNoMundo(mesh) {
@@ -196,6 +212,7 @@ export async function criarLetras({ nome, idade }) {
     const fimNome = (qtdNome - 1) * 0.13 + 0.85;
     letras.forEach((mesh) => {
       const f = mesh.userData.final;
+      const rf = mesh.userData.rotFinal;
       const pesado = mesh.userData.peso > 1;
       const altura = 16 + aleatorio() * 6 + (pesado ? 10 : 0);
       const tempoQueda = pesado ? 1.05 : 0.85;
@@ -206,7 +223,7 @@ export async function criarLetras({ nome, idade }) {
 
       tl.set(mesh, { visible: true }, inicio)
         .fromTo(mesh.position, { y: f.y + altura }, { y: f.y, duration: tempoQueda, ease: 'power2.in' }, inicio)
-        .fromTo(mesh.rotation, giro, { x: 0, y: 0, z: 0, duration: tempoQueda, ease: 'power1.out' }, inicio)
+        .fromTo(mesh.rotation, giro, { x: rf.x, y: rf.y, z: rf.z, duration: tempoQueda, ease: 'power1.out' }, inicio)
         .call(() => {
           poeira.explodir(pontoNoMundo(mesh), mesh.userData.tamanho * 0.9, pesado ? 1.6 : 1, pesado ? 70 : 34);
           aoImpacto(mesh.userData.peso);
@@ -217,7 +234,7 @@ export async function criarLetras({ nome, idade }) {
         // quique curto
         .to(mesh.position, { y: f.y + quique, duration: 0.22, ease: 'power2.out' }, inicio + tempoQueda + 0.05)
         .to(mesh.position, { y: f.y, duration: 0.24, ease: 'bounce.out' }, inicio + tempoQueda + 0.27)
-        .fromTo(mesh.rotation, { z: (aleatorio() - 0.5) * 0.18 }, { z: 0, duration: 0.7, ease: 'elastic.out(1, 0.4)' }, inicio + tempoQueda + 0.05);
+        .fromTo(mesh.rotation, { z: rf.z + (aleatorio() - 0.5) * 0.18 }, { z: rf.z, duration: 0.7, ease: 'elastic.out(1, 0.4)' }, inicio + tempoQueda + 0.05);
     });
     return tl;
   }
@@ -227,7 +244,7 @@ export async function criarLetras({ nome, idade }) {
     for (const mesh of letras) {
       mesh.visible = true;
       mesh.position.copy(mesh.userData.final);
-      mesh.rotation.set(0, 0, 0);
+      mesh.rotation.copy(mesh.userData.rotFinal);
       mesh.scale.set(1, 1, 1);
     }
   }

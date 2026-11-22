@@ -35,7 +35,8 @@
           <div id="portal-barra" class="h-full w-0 bg-sienna"></div>
         </div>
         <button id="abrir" type="button" disabled
-          class="mt-6 inline-flex min-h-13 w-full items-center justify-center rounded-3xl bg-ferrugem px-7 text-base font-medium text-papel transition-colors duration-300 hover:bg-tinta focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna disabled:cursor-wait disabled:bg-tinta/20 disabled:text-tinta/60">
+          class="mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2.5 rounded-3xl bg-ferrugem px-7 text-base font-medium text-papel transition-colors duration-300 hover:bg-tinta focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna disabled:cursor-wait disabled:bg-tinta/20 disabled:text-tinta/60">
+          <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5" /><path d="m3.5 7 8.5 6 8.5-6" /></svg>
           <span id="abrir-texto">Carregando a praia…</span>
         </button>
       </div>
@@ -104,28 +105,26 @@
 
       <!-- Quando -->
       <article data-card="quando" hidden tabindex="-1" aria-labelledby="t-quando" class="min-h-0 overflow-y-auto overscroll-contain rounded-card border border-tinta/10 bg-papel p-6 outline-none">
-        <h2 id="t-quando" class="text-xs font-medium tracking-[0.15em] text-ferrugem uppercase">01 · Quando</h2>
-        <p class="mt-2 font-display text-[2.1rem] leading-[0.95] font-bold uppercase"><span data-texto="diaSemana"></span>, <span class="text-sienna" data-texto="diaMes"></span></p>
+        <h2 id="t-quando" class="font-display text-[2.1rem] leading-[0.95] font-bold uppercase"><span data-texto="diaSemana"></span>, <span class="text-sienna" data-texto="diaMes"></span></h2>
         <p class="mt-1 text-lg" data-texto="horaTexto"></p>
         <div class="mt-5 flex flex-wrap gap-2">
-          <a data-link="google-agenda" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center rounded-xl bg-tinta px-4 text-sm font-medium text-papel transition-colors duration-300 hover:bg-ferrugem focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna">Salvar no Google Agenda</a>
-          <a data-link="ics" href="/niver-gabriel.ics" download class="inline-flex min-h-11 items-center rounded-xl border border-tinta/25 px-4 text-sm font-medium transition-colors duration-300 hover:border-tinta hover:bg-tinta hover:text-papel focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna">iPhone / Outlook</a>
+          <a data-link="google-agenda" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-tinta px-4 text-sm font-medium text-papel transition-colors duration-300 hover:bg-ferrugem focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna"><svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3" /><path d="M3 9.5h18M8 2.5v4M16 2.5v4M12 12.5v5M9.5 15h5" /></svg>Salvar no Google Agenda</a>
+          <a data-link="ics" href="/niver-gabriel.ics" download class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-tinta/25 px-4 text-sm font-medium transition-colors duration-300 hover:border-tinta hover:bg-tinta hover:text-papel focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna"><svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10l4.5 4.5L16.5 10" /><path d="M4.5 16.5V19a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-2.5" /></svg>iPhone / Outlook</a>
         </div>
         <a href="#onde" class="mt-6 flex min-h-12 items-center justify-between border-t border-tinta/10 pt-4 transition-colors duration-300 hover:text-ferrugem focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna">
           <span class="text-xs font-medium tracking-[0.15em] text-tinta/60 uppercase">Próximo</span>
-          <span class="font-display text-xl font-bold uppercase">Onde <span aria-hidden="true">→</span></span>
+          <span class="inline-flex items-center gap-2 font-display text-xl font-bold uppercase">Onde <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15M13.5 6l6 6-6 6" /></svg></span>
         </a>
       </article>
 
       <!-- Onde -->
       <article data-card="onde" hidden tabindex="-1" aria-labelledby="t-onde" class="min-h-0 overflow-y-auto overscroll-contain rounded-card border border-tinta/10 bg-papel p-6 outline-none">
-        <h2 id="t-onde" class="text-xs font-medium tracking-[0.15em] text-ferrugem uppercase">02 · Onde</h2>
-        <p class="mt-2 font-display text-[2.1rem] leading-[0.95] font-bold uppercase"><span data-texto="quiosque"></span> · <span class="whitespace-nowrap text-sienna" data-texto="ponto"></span></p>
+        <h2 id="t-onde" class="font-display text-[2.1rem] leading-[0.95] font-bold uppercase"><span data-texto="quiosque"></span> · <span class="whitespace-nowrap text-sienna" data-texto="ponto"></span></h2>
         <p class="mt-2 text-tinta/75"><span data-texto="praia"></span> — <span data-texto="endereco"></span></p>
         <p class="mt-2">Tem um espaço reservado pra gente no quiosque.</p>
         <div class="mt-5 flex flex-wrap gap-2">
-          <a data-link="maps" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center rounded-xl bg-tinta px-4 text-sm font-medium text-papel transition-colors duration-300 hover:bg-ferrugem focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna">Abrir no Maps</a>
-          <a data-link="waze" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center rounded-xl border border-tinta/25 px-4 text-sm font-medium transition-colors duration-300 hover:border-tinta hover:bg-tinta hover:text-papel focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna">Ir com Waze</a>
+          <a data-link="maps" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-tinta px-4 text-sm font-medium text-papel transition-colors duration-300 hover:bg-ferrugem focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna"><svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2-6-2Z" /><path d="M9 4.5v13M15 6.5v13" /></svg>Abrir no Maps</a>
+          <a data-link="waze" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-tinta/25 px-4 text-sm font-medium transition-colors duration-300 hover:border-tinta hover:bg-tinta hover:text-papel focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna"><svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 3.5 3.5 10.5l7 3 3 7 7-17Z" /></svg>Ir com Waze</a>
         </div>
         <div id="card-estacionamento" class="mt-5 hidden border-t border-tinta/10 pt-4 data-ativo:block">
           <h3 class="text-xs font-medium tracking-[0.15em] text-ferrugem uppercase">Estacionamento</h3>
@@ -133,14 +132,14 @@
         </div>
         <a href="#comes" class="mt-6 flex min-h-12 items-center justify-between border-t border-tinta/10 pt-4 transition-colors duration-300 hover:text-ferrugem focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna">
           <span class="text-xs font-medium tracking-[0.15em] text-tinta/60 uppercase">Próximo</span>
-          <span class="font-display text-xl font-bold uppercase">Comes &amp; bebes <span aria-hidden="true">→</span></span>
+          <span class="inline-flex items-center gap-2 font-display text-xl font-bold uppercase">Comes &amp; bebes <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15M13.5 6l6 6-6 6" /></svg></span>
         </a>
       </article>
 
       <!-- Comes & bebes -->
       <article data-card="comes" hidden tabindex="-1" aria-labelledby="t-comes" class="min-h-0 overflow-y-auto overscroll-contain rounded-card border border-tinta/10 bg-papel p-6 outline-none">
-        <h2 id="t-comes" class="text-xs font-medium tracking-[0.15em] text-ferrugem uppercase">03 · Comes &amp; bebes</h2>
-        <div class="mt-3">
+        <h2 id="t-comes" class="sr-only">Comes &amp; bebes</h2>
+        <div>
           <p class="text-xs font-medium tracking-[0.15em] text-tinta/60 uppercase">Churrasco</p>
           <p class="mt-1 font-display text-[1.9rem] leading-[0.95] font-bold uppercase">É por <span class="text-sienna">minha conta</span>.</p>
           <p class="mt-1 text-tinta/75">É só chegar com fome.</p>
@@ -151,19 +150,18 @@
           <p class="mt-1 text-tinta/75">Compra lá e consome lá. Não rola levar bebida de fora, beleza?</p>
         </div>
         <a href="#confirmar" class="mt-6 flex min-h-13 items-center justify-between rounded-3xl bg-ferrugem px-6 font-medium text-papel transition-colors duration-300 hover:bg-tinta focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna">
-          Próximo: confirmar presença <span aria-hidden="true">→</span>
+          Próximo: confirmar presença <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15M13.5 6l6 6-6 6" /></svg>
         </a>
       </article>
 
       <!-- Confirmar -->
       <article data-card="confirmar" hidden tabindex="-1" aria-labelledby="t-confirmar" class="min-h-0 overflow-y-auto overscroll-contain rounded-card border border-tinta/10 bg-papel p-6 outline-none">
-        <h2 id="t-confirmar" class="text-xs font-medium tracking-[0.15em] text-ferrugem uppercase">04 · Confirma aí</h2>
-        <p class="mt-2 font-display text-[2.1rem] leading-[0.95] font-bold uppercase">Vai <span class="text-sienna">colar</span>?</p>
+        <h2 id="t-confirmar" class="font-display text-[2.1rem] leading-[0.95] font-bold uppercase">Vai <span class="text-sienna">colar</span>?</h2>
         <p class="mt-1 text-tinta/75">Confirma até <span data-texto="prazoTexto"></span>, pra eu calcular a carne.</p>
 
         <div id="rsvp-feito" class="mt-4 hidden rounded-xl bg-tinta/5 p-4 data-ativo:block" aria-live="polite">
           <p id="rsvp-feito-texto" class="font-normal"></p>
-          <button type="button" id="rsvp-alterar" class="mt-2 text-xs font-medium tracking-[0.15em] text-ferrugem uppercase underline underline-offset-4 transition-colors duration-300 hover:text-tinta focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna">Alterar resposta</button>
+          <button type="button" id="rsvp-alterar" class="mt-2 inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.15em] text-ferrugem uppercase underline underline-offset-4 transition-colors duration-300 hover:text-tinta focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna"><svg class="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-4-4L4 16v4Z" /><path d="m14 6 4 4" /></svg>Alterar resposta</button>
         </div>
 
         <p id="rsvp-encerrado" class="mt-4 hidden rounded-xl bg-tinta/5 p-4 font-normal data-ativo:block">As confirmações encerraram. Fala direto com o Gabriel!</p>
@@ -177,12 +175,14 @@
           <fieldset>
             <legend class="text-xs font-medium tracking-[0.15em] text-tinta/70 uppercase">Você vai?</legend>
             <div class="mt-2 grid grid-cols-2 gap-2">
-              <label class="relative flex min-h-12 items-center justify-center rounded-xl border border-tinta/20 px-3 font-medium transition-colors duration-300 has-checked:border-tinta has-checked:bg-tinta has-checked:text-papel has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-sienna">
+              <label class="relative flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-tinta/20 px-2 font-medium whitespace-nowrap transition-colors duration-300 has-checked:border-tinta has-checked:bg-tinta has-checked:text-papel has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-sienna">
                 <input type="radio" name="vai" value="sim" class="sr-only" checked />
+                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
                 Vou!
               </label>
-              <label class="relative flex min-h-12 items-center justify-center rounded-xl border border-tinta/20 px-3 font-medium transition-colors duration-300 has-checked:border-tinta has-checked:bg-tinta has-checked:text-papel has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-sienna">
+              <label class="relative flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-tinta/20 px-2 font-medium whitespace-nowrap transition-colors duration-300 has-checked:border-tinta has-checked:bg-tinta has-checked:text-papel has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-sienna">
                 <input type="radio" name="vai" value="nao" class="sr-only" />
+                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
                 Não vou poder
               </label>
             </div>
@@ -201,7 +201,8 @@
             <label for="rsvp-site">Não preencha</label>
             <input id="rsvp-site" name="site" type="text" tabindex="-1" autocomplete="off" />
           </div>
-          <button type="submit" class="inline-flex min-h-13 w-full items-center justify-center rounded-3xl bg-ferrugem px-7 text-base font-medium text-papel transition-colors duration-300 hover:bg-tinta focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna disabled:cursor-wait disabled:opacity-60">
+          <button type="submit" class="inline-flex min-h-13 w-full items-center justify-center gap-2.5 rounded-3xl bg-ferrugem px-7 text-base font-medium text-papel transition-colors duration-300 hover:bg-tinta focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna disabled:cursor-wait disabled:opacity-60">
+            <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.8 2.8L16.5 9.5" /></svg>
             <span id="rsvp-botao">Confirmar presença</span>
           </button>
           <p id="rsvp-status" class="min-h-6 text-sm font-normal data-[tom=erro]:text-ferrugem data-[tom=ok]:text-tinta" role="status" aria-live="polite"></p>
@@ -211,13 +212,14 @@
 
     <!-- Créditos dos modelos de terceiros (CC BY exige atribuição) -->
     <button id="creditos-botao" type="button" popovertarget="creditos"
-      class="invisible fixed top-[max(0.75rem,env(safe-area-inset-top))] right-16 z-30 min-h-11 rounded-xl border border-tinta/10 bg-papel px-3 text-[0.7rem] font-medium tracking-[0.15em] uppercase transition-colors duration-300 hover:bg-tinta hover:text-papel focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna lg:top-auto lg:right-20 lg:bottom-6">
+      class="invisible fixed top-[max(0.75rem,env(safe-area-inset-top))] right-16 z-30 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-tinta/10 bg-papel px-3 text-[0.7rem] font-medium tracking-[0.15em] uppercase transition-colors duration-300 hover:bg-tinta hover:text-papel focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna lg:top-auto lg:right-20 lg:bottom-6">
+      <svg class="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.5v.5" /></svg>
       Créditos
     </button>
     <div id="creditos" popover class="m-auto w-[min(27rem,calc(100vw-2rem))] rounded-card border border-tinta/10 bg-papel p-6 text-sm text-tinta backdrop:bg-tinta/30">
       <div class="flex items-start justify-between gap-4">
         <h2 class="font-display text-3xl leading-none font-bold uppercase">Créditos</h2>
-        <button type="button" popovertarget="creditos" popovertargetaction="hide" aria-label="Fechar créditos" class="grid size-10 place-items-center rounded-full border border-tinta/15 text-lg transition-colors duration-300 hover:bg-tinta hover:text-papel focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna">×</button>
+        <button type="button" popovertarget="creditos" popovertargetaction="hide" aria-label="Fechar créditos" class="grid size-10 place-items-center rounded-full border border-tinta/15 text-lg transition-colors duration-300 hover:bg-tinta hover:text-papel focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna"><svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
       </div>
       <ul class="mt-4 space-y-4 leading-relaxed">
         <li>
