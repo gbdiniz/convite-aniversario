@@ -131,22 +131,32 @@
         </a>
       </article>
 
-      <!-- Comes & bebes -->
-      <article data-card="comes" hidden tabindex="-1" aria-labelledby="t-comes" class="min-h-0 overflow-y-auto overscroll-contain rounded-card border border-tinta/10 bg-papel p-6 outline-none">
-        <h2 id="t-comes" class="sr-only">Comes &amp; bebes</h2>
+      <!-- Comes & bebes: na cena, as palavras 3D CHURRASCO e BEBIDAS têm um "?" que abre cada card -->
+      <p id="dica-comes" hidden class="self-start rounded-md border border-tinta/10 bg-papel px-4 py-3 text-xs font-medium tracking-[0.15em] uppercase">
+        <span class="lg:hidden">Toca no</span><span class="hidden lg:inline">Clica no</span>
+        <span class="mx-1 inline-grid size-5 place-items-center rounded-full bg-sienna align-middle text-[0.7rem] text-papel" aria-hidden="true">?</span>
+        pra ver os detalhes
+      </p>
+      <article id="card-churrasco" data-card="churrasco" hidden tabindex="-1" aria-labelledby="t-churrasco" class="min-h-0 overflow-y-auto overscroll-contain rounded-card border border-tinta/10 bg-papel p-6 outline-none">
         <div class="flex gap-4">
           <span class="grid size-11 shrink-0 place-items-center rounded-md bg-ferrugem/10 text-ferrugem" aria-hidden="true"><svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h17a8.5 7 0 0 1-17 0Z" /><path d="M8 16.5 6 21.5M16 16.5l2 5M12 17v4.5" /><path d="M8.5 2.5c-.8 1.2.8 2 0 3.5M12 2.5c-.8 1.2.8 2 0 3.5M15.5 2.5c-.8 1.2.8 2 0 3.5" /></svg></span>
           <div>
             <p class="text-xs font-medium tracking-[0.15em] text-tinta/60 uppercase">Churrasco</p>
-            <p class="mt-2 font-display text-[1.9rem] leading-[0.95] font-bold uppercase">É por <span class="text-sienna">minha conta</span>.</p>
+            <h2 id="t-churrasco" class="mt-2 font-display text-[1.9rem] leading-[0.95] font-bold uppercase">É por <span class="text-sienna">minha conta</span>.</h2>
             <p class="mt-3 text-tinta/75">É só chegar com fome.</p>
           </div>
         </div>
-        <div class="mt-5 flex gap-4 border-t border-tinta/10 pt-5">
+        <a href="#confirmar" class="mt-6 flex min-h-13 items-center justify-between rounded-lg bg-ferrugem px-6 font-medium text-papel transition-colors duration-300 hover:bg-tinta focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna">
+          Próximo: confirmar presença <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15M13.5 6l6 6-6 6" /></svg>
+        </a>
+      </article>
+
+      <article id="card-bebidas" data-card="bebidas" hidden tabindex="-1" aria-labelledby="t-bebidas" class="min-h-0 overflow-y-auto overscroll-contain rounded-card border border-tinta/10 bg-papel p-6 outline-none">
+        <div class="flex gap-4">
           <span class="grid size-11 shrink-0 place-items-center rounded-md bg-ferrugem/10 text-ferrugem" aria-hidden="true"><svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5h12l-1.6 11.8a1.5 1.5 0 0 1-1.5 1.2H9.1a1.5 1.5 0 0 1-1.5-1.2L6 8.5Z" /><path d="M5 8.5h14" /><path d="m12.5 8.5 2.6-6h3" /><path d="M7 13h10" /></svg></span>
           <div>
             <p class="text-xs font-medium tracking-[0.15em] text-tinta/60 uppercase">Bebidas</p>
-            <p class="mt-2 font-display text-[1.9rem] leading-[0.95] font-bold uppercase">Só do <span class="text-sienna">quiosque</span>.</p>
+            <h2 id="t-bebidas" class="mt-2 font-display text-[1.9rem] leading-[0.95] font-bold uppercase">Só do <span class="text-sienna">quiosque</span>.</h2>
             <p class="mt-3 text-tinta/75">Compra lá e consome lá. Não rola levar bebida de fora, beleza?</p>
           </div>
         </div>
@@ -210,6 +220,17 @@
         </form>
       </article>
     </section>
+
+
+    <!-- "?" sobre as palavras 3D CHURRASCO e BEBIDAS (a posição vem da cena, a cada quadro) -->
+    <button id="ajuda-churrasco" type="button" data-ajuda="churrasco" aria-controls="card-churrasco" aria-expanded="false" aria-label="Saber mais sobre o churrasco"
+      class="invisible fixed top-0 left-0 z-20 grid size-12 place-items-center rounded-full border border-tinta/15 bg-papel text-sienna transition-colors duration-200 hover:bg-sienna hover:text-papel focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna aria-expanded:bg-sienna aria-expanded:text-papel">
+      <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.5" /><path d="M12 18v.5" /></svg>
+    </button>
+    <button id="ajuda-bebidas" type="button" data-ajuda="bebidas" aria-controls="card-bebidas" aria-expanded="false" aria-label="Saber mais sobre as bebidas"
+      class="invisible fixed top-0 left-0 z-20 grid size-12 place-items-center rounded-full border border-tinta/15 bg-papel text-sienna transition-colors duration-200 hover:bg-sienna hover:text-papel focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna aria-expanded:bg-sienna aria-expanded:text-papel">
+      <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.5" /><path d="M12 18v.5" /></svg>
+    </button>
 
     <!-- Créditos dos modelos de terceiros (CC BY exige atribuição) -->
     <button id="creditos-botao" type="button" popovertarget="creditos"

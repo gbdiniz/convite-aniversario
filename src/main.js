@@ -115,6 +115,7 @@ async function iniciar() {
     const dt = Math.min(0.1, (agora - ultimo) / 1000);
     ultimo = agora;
     cena.definirDeslocamento(parallax.passo(dt));
+    posicionarAjuda(agora / 1000);
   });
 
   // ---------- Cards e menu ----------
@@ -126,22 +127,86 @@ async function iniciar() {
     });
   }
 
-  function esconderCard() {
-    if (!cardVisivel) return;
-    const card = cardVisivel;
-    cardVisivel = null;
-    gsap.to(card, { autoAlpha: 0, y: 24, duration: 0.25, ease: 'power2.in', onComplete: () => (card.hidden = true) });
+  // Cards entram e saem deslizando: por baixo no celular (folha que sobe) e por trás do
+  // menu no desktop (o painel fica à direita dele). Sem fade.
+  const ladoDesktop = () => innerWidth >= 1024;
+  const foraDaTela = () => (ladoDesktop() ? { xPercent: -115, yPercent: 0 } : { xPercent: 0, yPercent: 125 });
+  const cardsAbertos = new Set();
+
+  function esconderElemento(el) {
+    gsap.killTweensOf(el);
+    gsap.to(el, { ...foraDaTela(), duration: 0.32, ease: 'power2.in', onComplete: () => (el.hidden = true) });
   }
 
-  function mostrarCard(nome) {
+  function mostrarElemento(el, { focar = false } = {}) {
+    gsap.killTweensOf(el);
+    el.hidden = false;
+    el.scrollTop = 0;
+    gsap.set(el, { autoAlpha: 1 });
+    gsap.fromTo(el, foraDaTela(), { xPercent: 0, yPercent: 0, duration: 0.55, ease: 'power3.out' });
+    if (focar) el.focus({ preventScroll: true });
+  }
+
+  function esconderCard() {
+    for (const card of cardsAbertos) esconderElemento(card);
+    cardsAbertos.clear();
+    cardVisivel = null;
+  }
+
+  function mostrarCard(nome, { manterOutros = false } = {}) {
     const card = $(`[data-card="${nome}"]`);
     if (!card) return;
-    gsap.killTweensOf(card);
-    card.hidden = false;
+    if (!manterOutros) {
+      for (const outro of cardsAbertos) if (outro !== card) esconderElemento(outro);
+      cardsAbertos.clear();
+    }
+    cardsAbertos.add(card);
     cardVisivel = card;
-    card.scrollTop = 0;
-    gsap.fromTo(card, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out' });
-    card.focus({ preventScroll: true });
+    mostrarElemento(card, { focar: true });
+  }
+
+  // ---------- Comes & bebes: palavras 3D com "?" ----------
+  const botoesAjuda = $$('[data-ajuda]');
+  const dica = $('#dica-comes');
+  let ajudaAtiva = false;
+
+  function mostrarAjuda(ativo) {
+    ajudaAtiva = ativo;
+    botoesAjuda.forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    gsap.to(botoesAjuda, { autoAlpha: ativo ? 1 : 0, scale: ativo ? 1 : 0.6, duration: ativo ? 0.35 : 0.2, ease: ativo ? 'back.out(2)' : 'power2.in', stagger: ativo ? 0.08 : 0 });
+    if (ativo) mostrarElemento(dica);
+    else if (!dica.hidden) esconderElemento(dica);
+  }
+
+  botoesAjuda.forEach((botao) => {
+    botao.addEventListener('click', () => {
+      const nome = botao.dataset.ajuda;
+      const aberto = botao.getAttribute('aria-expanded') === 'true';
+      botoesAjuda.forEach((b) => b.setAttribute('aria-expanded', 'false'));
+      if (aberto) {
+        esconderCard();
+        mostrarElemento(dica);
+        return;
+      }
+      botao.setAttribute('aria-expanded', 'true');
+      if (!dica.hidden) esconderElemento(dica);
+      mostrarCard(nome);
+    });
+  });
+
+  // os "?" acompanham as palavras 3D na tela, com um leve flutuar. A posição vai pelo próprio
+  // GSAP (x/y): misturar a propriedade CSS translate com a escala animada pelo GSAP faz ele zerá-la.
+  const moverAjuda = botoesAjuda.map((b) => ({ x: gsap.quickSetter(b, 'x', 'px'), y: gsap.quickSetter(b, 'y', 'px') }));
+  function posicionarAjuda(t) {
+    if (!ajudaAtiva || !cena) return;
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    botoesAjuda.forEach((botao, i) => {
+      const p = cena.palavras.ancoras[botao.dataset.ajuda].clone().project(cena.camera);
+      if (p.z > 1) return;
+      moverAjuda[i].x(((p.x + 1) / 2) * w - 24);
+      moverAjuda[i].y(((1 - p.y) / 2) * h - 24 + Math.sin(t * 2.2 + i * 1.7) * 4);
+    });
   }
 
   function mostrarSaudacao(visivel) {
@@ -152,13 +217,25 @@ async function iniciar() {
   function chegou(nome) {
     if (!menuPronto) return;
     if (nome === 'inicio') mostrarSaudacao(true);
-    else mostrarCard(nome);
+    else if (nome === 'comes') {
+      if (cena) {
+        if (reduzido) cena.palavras.pousar();
+        else cena.palavras.mostrar();
+        gsap.delayedCall(0.9, () => tour?.atual === 'comes' && mostrarAjuda(true));
+      } else {
+        // sem 3D não há palavras na cena: os dois cards aparecem juntos
+        mostrarCard('churrasco');
+        mostrarCard('bebidas', { manterOutros: true });
+      }
+    } else mostrarCard(nome);
   }
 
   function navegar(nome) {
     if (!menuPronto) return;
     marcarMenu(nome);
     esconderCard();
+    if (ajudaAtiva || !dica.hidden) mostrarAjuda(false);
+    if (nome !== 'comes') cena?.palavras.esconder();
     if (nome !== 'inicio') mostrarSaudacao(false);
     if (tour) tour.irPara(nome);
     else chegou(nome); // sem 3D: só troca o card

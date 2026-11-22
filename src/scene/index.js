@@ -13,6 +13,7 @@ import { criarOndas } from './ondas.js';
 import { criarLamina } from './lamina.js';
 import { criarDetalhes } from './detalhes.js';
 import { criarVidaMarinha } from './vidaMarinha.js';
+import { criarPalavras } from './palavras.js';
 
 export function detectarQualidade() {
   const forcada = new URLSearchParams(location.search).get('qualidade');
@@ -100,9 +101,10 @@ export async function criarCena(canvas, { fonte, nome, idade, aoProgresso = () =
   const modelosMar = await carregarGlb('/models/mar.glb', gerente);
   const detalhes = criarDetalhes({ modelos: modelosMar, palco: letras.palco, pontos: quiosque.pontos, qualidade });
   const vidaMarinha = criarVidaMarinha({ modelos: modelosMar, palco: letras.palco });
+  const palavras = criarPalavras({ fonte: letras.fonte, material: letras.material, pontos: quiosque.pontos });
   scene.add(
     mar.mesh, areia.mesh, ondas.mesh, lamina.mesh, quiosque.grupo, churrasqueira.grupo, coqueiros.grupo,
-    cenario.grupo, gaivotas.grupo, letras.grupo, detalhes.grupo, vidaMarinha.grupo,
+    cenario.grupo, gaivotas.grupo, letras.grupo, detalhes.grupo, vidaMarinha.grupo, palavras.grupo,
   );
 
   const animaveis = [ceu, mar, areia, ondas, lamina, quiosque, churrasqueira, coqueiros, gaivotas, letras, detalhes, vidaMarinha];
@@ -161,6 +163,7 @@ export async function criarCena(canvas, { fonte, nome, idade, aoProgresso = () =
     camera,
     rig,
     letras,
+    palavras,
     pontos: quiosque.pontos,
     focarSombra,
     tremer(forca) {

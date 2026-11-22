@@ -26,11 +26,10 @@ function enquadrar(pos, foco, tela, fov, aspecto) {
 
 // As paradas usam pontos da cena (letras, lousa, quiosque...). Posição da câmera por layout.
 export function montarParadas(cena) {
-  const { pontos, letras } = cena;
+  const { pontos, letras, palavras } = cena;
   const c = letras.palco.centro;
   const lousa = pontos.lousa.clone().add(V(0, 0.85, 0));
   const placa = pontos.placa.clone();
-  const comes = pontos.churrasqueira.clone().lerp(pontos.bebidas, 0.5).add(V(0, 0.9, 0));
   const mesa = pontos.mesa.clone().add(V(0, 1.5, 0));
   const mesaBaixo = pontos.mesa.clone().add(V(0, 1.1, 0));
   const frenteLousa = V(-3, 0, 9).sub(pontos.lousa).setY(0).normalize();
@@ -62,10 +61,12 @@ export function montarParadas(cena) {
       baixo: { pos: placa.clone().addScaledVector(frentePlaca, 12.5).setY(placa.y - 2.9), tela: { x: 0, y: 0.42 }, fov: 58 },
     },
     comes: {
-      foco: comes,
-      sombra: comes.clone().setY(0),
-      lado: { pos: V(6.6, 2.1, -10.4), tela: { x: 0.34, y: 0 }, fov: 48 },
-      baixo: { pos: V(5.6, 2.4, -10.6), tela: { x: 0, y: 0.4 }, fov: 60 },
+      // as palavras CHURRASCO e BEBIDAS em pé no deck, com a churrasqueira e o balcão atrás
+      foco: palavras.foco,
+      sombra: palavras.sombra,
+      // câmera abaixo das bandeirinhas da borda do deck; no desktop, conjunto à direita do card
+      lado: { pos: palavras.cameraPos(10.5, 2.6), tela: { x: 0.6, y: 0.0 }, fov: 48 },
+      baixo: { pos: palavras.cameraPos(13, 3.1), tela: { x: 0.08, y: 0.3 }, fov: 56 },
     },
     confirmar: {
       foco: mesa,

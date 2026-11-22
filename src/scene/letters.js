@@ -25,7 +25,7 @@ export function palco() {
 
 // Geometria de cada caractere, centrada no próprio eixo (para girar e achatar bonito)
 // e com a base apoiada em y=0.
-function geometriasLinha(fonte, texto, tamanho, profundidade, espaco) {
+export function geometriasLinha(fonte, texto, tamanho, profundidade, espaco) {
   const res = fonte.data.resolution;
   const bisel = tamanho * 0.035;
   let caneta = 0;
@@ -252,6 +252,8 @@ export async function criarLetras({ nome, idade }) {
   return {
     grupo,
     poeira,
+    fonte,
+    material: branco,
     palco: p,
     queda,
     pousar,
