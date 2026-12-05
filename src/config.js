@@ -13,12 +13,12 @@ export const config = {
   evento: {
     titulo: 'Niver do Gabriel · 19',
     // Horário de Brasília (UTC-3, sem horário de verão)
-    inicio: '2026-12-06T11:00:00-03:00',
+    inicio: '2026-12-06T10:00:00-03:00',
     fim: '2026-12-06T17:00:00-03:00', // usado só no evento de agenda
     dataExtenso: 'Domingo, 6 de dezembro',
     diaSemana: 'Domingo',
     diaMes: '6 de dezembro',
-    horaTexto: 'a partir das 11h',
+    horaTexto: 'a partir das 10h',
   },
 
   local: {

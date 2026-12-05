@@ -1,6 +1,6 @@
 // Evento de agenda: link do Google Agenda e arquivo .ics (gerado no build pelo vite.config.js).
 
-// 2026-12-06T11:00:00-03:00 -> 20261206T140000Z
+// 2026-12-06T10:00:00-03:00 -> 20261206T130000Z
 export function paraUtcCompacto(iso) {
   return new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 }

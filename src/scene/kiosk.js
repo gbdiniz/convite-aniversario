@@ -122,7 +122,7 @@ function texturaLousa(fonte) {
   g.fillText('6/12', 256, 366);
   g.fillStyle = MARCA.papel;
   g.font = `700 58px ${fonte}`;
-  g.fillText('A PARTIR DAS 11H', 256, 456);
+  g.fillText('A PARTIR DAS 10H', 256, 456);
   g.strokeStyle = MARCA.papel;
   g.lineWidth = 5;
   g.beginPath();

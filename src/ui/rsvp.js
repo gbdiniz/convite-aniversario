@@ -84,6 +84,13 @@ export function montarRsvp({ convidado }) {
     return;
   }
 
+  // Publicado sem VITE_RSVP_URL: avisa que a confirmação abre depois, em vez de deixar o envio falhar
+  if (!env.rsvpUrl && !import.meta.env.DEV) {
+    form.dataset.oculto = '';
+    $('#rsvp-embreve').dataset.ativo = '';
+    return;
+  }
+
   function desenharAcompanhantes() {
     saidaQtd.textContent = String(qtd);
     form.querySelector('[data-passo="-1"]').disabled = qtd <= 0;

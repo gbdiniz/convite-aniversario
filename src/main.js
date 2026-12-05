@@ -165,16 +165,25 @@ async function iniciar() {
     mostrarElemento(card, { focar: true });
   }
 
-  // ---------- Comes & bebes: palavras 3D com "?" ----------
+  // ---------- "?" presos à cena: abrem o card da parada ----------
+  // Onde: um "?" acima da placa do quiosque. Comes & bebes: um sobre cada palavra 3D.
   const botoesAjuda = $$('[data-ajuda]');
-  const dica = $('#dica-comes');
-  let ajudaAtiva = false;
+  const dica = $('#dica-ajuda');
+  let ajudaAtiva = null; // nome da parada com "?" visíveis
+  const ancorasAjuda = cena && {
+    ...cena.palavras.ancoras,
+    // acima do centro da placa (1,3 de altura): meia placa + folga do botão
+    onde: cena.pontos.placa.clone().setY(cena.pontos.placa.y + 1.25),
+  };
 
-  function mostrarAjuda(ativo) {
-    ajudaAtiva = ativo;
+  function mostrarAjuda(parada) {
+    ajudaAtiva = parada;
+    const ativos = botoesAjuda.filter((b) => b.dataset.ajudaParada === parada);
+    const inativos = botoesAjuda.filter((b) => !ativos.includes(b));
     botoesAjuda.forEach((b) => b.setAttribute('aria-expanded', 'false'));
-    gsap.to(botoesAjuda, { autoAlpha: ativo ? 1 : 0, scale: ativo ? 1 : 0.6, duration: ativo ? 0.35 : 0.2, ease: ativo ? 'back.out(2)' : 'power2.in', stagger: ativo ? 0.08 : 0 });
-    if (ativo) mostrarElemento(dica);
+    gsap.to(inativos, { autoAlpha: 0, scale: 0.6, duration: 0.2, ease: 'power2.in' });
+    if (ativos.length) gsap.to(ativos, { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'back.out(2)', stagger: 0.08 });
+    if (parada) mostrarElemento(dica);
     else if (!dica.hidden) esconderElemento(dica);
   }
 
@@ -194,7 +203,7 @@ async function iniciar() {
     });
   });
 
-  // os "?" acompanham as palavras 3D na tela, com um leve flutuar. A posição vai pelo próprio
+  // os "?" acompanham as âncoras 3D na tela, com um leve flutuar. A posição vai pelo próprio
   // GSAP (x/y): misturar a propriedade CSS translate com a escala animada pelo GSAP faz ele zerá-la.
   const moverAjuda = botoesAjuda.map((b) => ({ x: gsap.quickSetter(b, 'x', 'px'), y: gsap.quickSetter(b, 'y', 'px') }));
   function posicionarAjuda(t) {
@@ -202,7 +211,8 @@ async function iniciar() {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     botoesAjuda.forEach((botao, i) => {
-      const p = cena.palavras.ancoras[botao.dataset.ajuda].clone().project(cena.camera);
+      if (botao.dataset.ajudaParada !== ajudaAtiva) return;
+      const p = ancorasAjuda[botao.dataset.ajuda].clone().project(cena.camera);
       if (p.z > 1) return;
       moverAjuda[i].x(((p.x + 1) / 2) * w - 24);
       moverAjuda[i].y(((1 - p.y) / 2) * h - 24 + Math.sin(t * 2.2 + i * 1.7) * 4);
@@ -217,11 +227,14 @@ async function iniciar() {
   function chegou(nome) {
     if (!menuPronto) return;
     if (nome === 'inicio') mostrarSaudacao(true);
-    else if (nome === 'comes') {
+    else if (nome === 'onde' && cena) {
+      // a placa é a protagonista: o card só abre pelo "?"
+      gsap.delayedCall(0.2, () => tour?.atual === 'onde' && mostrarAjuda('onde'));
+    } else if (nome === 'comes') {
       if (cena) {
         if (reduzido) cena.palavras.pousar();
         else cena.palavras.mostrar();
-        gsap.delayedCall(0.9, () => tour?.atual === 'comes' && mostrarAjuda(true));
+        gsap.delayedCall(0.9, () => tour?.atual === 'comes' && mostrarAjuda('comes'));
       } else {
         // sem 3D não há palavras na cena: os dois cards aparecem juntos
         mostrarCard('churrasco');
@@ -234,7 +247,7 @@ async function iniciar() {
     if (!menuPronto) return;
     marcarMenu(nome);
     esconderCard();
-    if (ajudaAtiva || !dica.hidden) mostrarAjuda(false);
+    if (ajudaAtiva || !dica.hidden) mostrarAjuda(null);
     if (nome !== 'comes') cena?.palavras.esconder();
     if (nome !== 'inicio') mostrarSaudacao(false);
     if (tour) tour.irPara(nome);

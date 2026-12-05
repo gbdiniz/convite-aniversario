@@ -5,16 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#FFF4EE" />
     <title>Gabriel · 19 — Churrasco na Praia da Reserva</title>
-    <meta name="description" content="Domingo, 6/12, a partir das 11h, no Carioclassico Beach · Ilha 19, Praia da Reserva. Confirma aí!" />
+    <meta name="description" content="Domingo, 6/12, a partir das 10h, no Carioclassico Beach · Ilha 19, Praia da Reserva. Confirma aí!" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
     <!-- Preview no WhatsApp: og:image precisa de URL absoluta (VITE_SITE_URL no .env) -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:title" content="Gabriel · 19 — Churrasco na Praia da Reserva" />
-    <meta property="og:description" content="Domingo, 6/12, a partir das 11h · Ilha 19. Confirma presença no convite!" />
+    <meta property="og:description" content="Domingo, 6/12, a partir das 10h · Ilha 19. Confirma presença no convite!" />
     <meta property="og:url" content="%VITE_SITE_URL%/" />
-    <meta property="og:image" content="%VITE_SITE_URL%/og.jpg" />
+    <meta property="og:image" content="%VITE_SITE_URL%/og-10h.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -112,8 +112,8 @@
         </div>
       </article>
 
-      <!-- Onde -->
-      <article data-card="onde" hidden tabindex="-1" aria-labelledby="t-onde" class="min-h-0 overflow-y-auto overscroll-contain rounded-card border border-tinta/10 bg-papel p-6 outline-none">
+      <!-- Onde: na cena, o "?" acima da placa do quiosque abre este card -->
+      <article id="card-onde" data-card="onde" hidden tabindex="-1" aria-labelledby="t-onde" class="min-h-0 overflow-y-auto overscroll-contain rounded-card border border-tinta/10 bg-papel p-6 outline-none">
         <!-- nome do quiosque e "Ilha 19" já estão na placa 3D: aqui só para leitores de tela -->
         <h2 id="t-onde" class="sr-only"><span data-texto="quiosque"></span> · <span data-texto="ponto"></span></h2>
         <p class="font-display text-[1.9rem] leading-[0.95] font-bold uppercase" data-texto="praia"></p>
@@ -133,15 +133,16 @@
         </a>
       </article>
 
-      <!-- Comes & bebes: na cena, as palavras 3D CHURRASCO e BEBIDAS têm um "?" que abre cada card -->
-      <p id="dica-comes" hidden class="self-start rounded-md border border-tinta/10 bg-papel px-4 py-3 text-xs font-medium tracking-[0.15em] uppercase">
+      <!-- Comes & bebes: na cena, as palavras 3D CHURRASCO e BEBIDAS têm um "?" que abre cada card.
+           A dica abaixo aparece nas paradas com "?" (Onde e Comes & bebes). -->
+      <p id="dica-ajuda" hidden class="self-start rounded-md border border-tinta/10 bg-papel px-4 py-3 text-xs font-medium tracking-[0.15em] uppercase">
         <span class="lg:hidden">Toca no</span><span class="hidden lg:inline">Clica no</span>
         <span class="mx-1 inline-grid size-5 place-items-center rounded-full bg-sienna align-middle text-[0.7rem] text-papel" aria-hidden="true">?</span>
         pra ver os detalhes
       </p>
       <article id="card-churrasco" data-card="churrasco" hidden tabindex="-1" aria-labelledby="t-churrasco" class="min-h-0 overflow-y-auto overscroll-contain rounded-card border border-tinta/10 bg-papel p-6 outline-none">
         <div class="flex gap-4">
-          <span class="grid size-11 shrink-0 place-items-center rounded-md bg-ferrugem/10 text-ferrugem" aria-hidden="true"><svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h17a8.5 7 0 0 1-17 0Z" /><path d="M8 16.5 6 21.5M16 16.5l2 5M12 17v4.5" /><path d="M8.5 2.5c-.8 1.2.8 2 0 3.5M12 2.5c-.8 1.2.8 2 0 3.5M15.5 2.5c-.8 1.2.8 2 0 3.5" /></svg></span>
+          <span class="shrink-0 pt-0.5 text-ferrugem" aria-hidden="true"><svg class="size-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h17a8.5 7 0 0 1-17 0Z" /><path d="M8 16.5 6 21.5M16 16.5l2 5M12 17v4.5" /><path d="M8.5 2.5c-.8 1.2.8 2 0 3.5M12 2.5c-.8 1.2.8 2 0 3.5M15.5 2.5c-.8 1.2.8 2 0 3.5" /></svg></span>
           <div>
             <p class="text-xs font-medium tracking-[0.15em] text-tinta/60 uppercase">Churrasco</p>
             <h2 id="t-churrasco" class="mt-2 font-display text-[1.9rem] leading-[0.95] font-bold uppercase">É por <span class="text-sienna">minha conta</span>.</h2>
@@ -155,7 +156,7 @@
 
       <article id="card-bebidas" data-card="bebidas" hidden tabindex="-1" aria-labelledby="t-bebidas" class="min-h-0 overflow-y-auto overscroll-contain rounded-card border border-tinta/10 bg-papel p-6 outline-none">
         <div class="flex gap-4">
-          <span class="grid size-11 shrink-0 place-items-center rounded-md bg-ferrugem/10 text-ferrugem" aria-hidden="true"><svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5h12l-1.6 11.8a1.5 1.5 0 0 1-1.5 1.2H9.1a1.5 1.5 0 0 1-1.5-1.2L6 8.5Z" /><path d="M5 8.5h14" /><path d="m12.5 8.5 2.6-6h3" /><path d="M7 13h10" /></svg></span>
+          <span class="shrink-0 pt-0.5 text-ferrugem" aria-hidden="true"><svg class="size-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5h12l-1.6 11.8a1.5 1.5 0 0 1-1.5 1.2H9.1a1.5 1.5 0 0 1-1.5-1.2L6 8.5Z" /><path d="M5 8.5h14" /><path d="m12.5 8.5 2.6-6h3" /><path d="M7 13h10" /></svg></span>
           <div>
             <p class="text-xs font-medium tracking-[0.15em] text-tinta/60 uppercase">Bebidas</p>
             <h2 id="t-bebidas" class="mt-2 font-display text-[1.9rem] leading-[0.95] font-bold uppercase">Só do <span class="text-sienna">quiosque</span>.</h2>
@@ -169,7 +170,7 @@
 
       <!-- Confirmar -->
       <article data-card="confirmar" hidden tabindex="-1" aria-labelledby="t-confirmar" class="min-h-0 overflow-y-auto overscroll-contain rounded-card border border-tinta/10 bg-papel p-6 outline-none">
-        <h2 id="t-confirmar" class="font-display text-[2.1rem] leading-[0.95] font-bold uppercase">Vai <span class="text-sienna">colar</span>?</h2>
+        <h2 id="t-confirmar" class="font-display text-[2.1rem] leading-[0.95] font-bold uppercase">Vai <span class="text-sienna">vir</span>?</h2>
         <p class="mt-1 text-tinta/75">Confirma até <span data-texto="prazoTexto"></span>, pra eu calcular a carne.</p>
 
         <div id="rsvp-feito" class="mt-4 hidden rounded-md bg-tinta/5 p-4 data-ativo:block" aria-live="polite">
@@ -178,6 +179,7 @@
         </div>
 
         <p id="rsvp-encerrado" class="mt-4 hidden rounded-md bg-tinta/5 p-4 font-normal data-ativo:block">As confirmações encerraram. Fala direto com o Gabriel!</p>
+        <p id="rsvp-embreve" class="mt-4 hidden rounded-md bg-tinta/5 p-4 font-normal data-ativo:block">A confirmação abre daqui a pouco. Volta aqui mais tarde!</p>
 
         <form id="rsvp-form" class="mt-5 space-y-5 data-oculto:hidden" novalidate>
           <div>
@@ -224,12 +226,17 @@
     </section>
 
 
-    <!-- "?" sobre as palavras 3D CHURRASCO e BEBIDAS (a posição vem da cena, a cada quadro) -->
-    <button id="ajuda-churrasco" type="button" data-ajuda="churrasco" aria-controls="card-churrasco" aria-expanded="false" aria-label="Saber mais sobre o churrasco"
+    <!-- "?" presos à cena: acima da placa do quiosque (Onde) e sobre as palavras 3D CHURRASCO e BEBIDAS
+         (a posição vem da cena, a cada quadro) -->
+    <button id="ajuda-onde" type="button" data-ajuda="onde" data-ajuda-parada="onde" aria-controls="card-onde" aria-expanded="false" aria-label="Ver endereço e como chegar"
       class="invisible fixed top-0 left-0 z-20 grid size-12 place-items-center rounded-full border border-tinta/15 bg-papel text-sienna transition-colors duration-200 hover:bg-sienna hover:text-papel focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna aria-expanded:bg-sienna aria-expanded:text-papel">
       <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.5" /><path d="M12 18v.5" /></svg>
     </button>
-    <button id="ajuda-bebidas" type="button" data-ajuda="bebidas" aria-controls="card-bebidas" aria-expanded="false" aria-label="Saber mais sobre as bebidas"
+    <button id="ajuda-churrasco" type="button" data-ajuda="churrasco" data-ajuda-parada="comes" aria-controls="card-churrasco" aria-expanded="false" aria-label="Saber mais sobre o churrasco"
+      class="invisible fixed top-0 left-0 z-20 grid size-12 place-items-center rounded-full border border-tinta/15 bg-papel text-sienna transition-colors duration-200 hover:bg-sienna hover:text-papel focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna aria-expanded:bg-sienna aria-expanded:text-papel">
+      <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.5" /><path d="M12 18v.5" /></svg>
+    </button>
+    <button id="ajuda-bebidas" type="button" data-ajuda="bebidas" data-ajuda-parada="comes" aria-controls="card-bebidas" aria-expanded="false" aria-label="Saber mais sobre as bebidas"
       class="invisible fixed top-0 left-0 z-20 grid size-12 place-items-center rounded-full border border-tinta/15 bg-papel text-sienna transition-colors duration-200 hover:bg-sienna hover:text-papel focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sienna aria-expanded:bg-sienna aria-expanded:text-papel">
       <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.5" /><path d="M12 18v.5" /></svg>
     </button>
